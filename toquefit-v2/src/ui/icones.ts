@@ -1,5 +1,6 @@
 // Ícones de traço (24×24), herdam a cor do texto.
 const P: Record<string, string> = {
+  pessoa: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.8-4 3.6-6 7-6s6.2 2 7 6"/><path d="m16.5 3.5 2.5 2.5-2.5 2.5"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
   pausa: '<path d="M8 5v14M16 5v14"/>',
   repetir: '<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5V9h4.5"/>',

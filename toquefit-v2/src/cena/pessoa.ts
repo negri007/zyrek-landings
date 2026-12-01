@@ -5,20 +5,25 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { V, lerp, type V3 } from "./util3d";
+import { modeloAtual } from "../instrutor";
 
-let modelo: Promise<THREE.Object3D> | null = null;
+const modelos = new Map<string, Promise<THREE.Object3D>>();
 /**
  * Baixa e decodifica o modelo da instrutora uma vez só; cada cena recebe uma cópia com esqueleto próprio,
  * porque a pose altera os ossos. Trocar de aparelho não baixa nem decodifica de novo.
  */
 export async function carregarModelo(onProg: (p: number) => void) {
+  // instrutora ou instrutor (escolha do aluno): cada modelo é baixado uma vez só
+  const arq = modeloAtual();
+  let modelo = modelos.get(arq);
   if (!modelo) {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    modelo = loader.loadAsync(`${import.meta.env.BASE_URL}models/michelle.glb`, (e) => {
+    modelo = loader.loadAsync(`${import.meta.env.BASE_URL}models/${arq}`, (e) => {
       if (e.total) onProg(e.loaded / e.total);
     }).then((g) => g.scene);
+    modelos.set(arq, modelo);
     // se falhar (rede caiu), a próxima cena tenta de novo
-    modelo.catch(() => (modelo = null));
+    modelo.catch(() => modelos.delete(arq));
   }
   const original = await modelo;
   onProg(1);
@@ -54,7 +59,8 @@ export type Lado = Pessoa["side"][number];
 export function criarPessoa(model: THREE.Object3D, raiz: THREE.Group, ancora: Ancora) {
   const B: Record<string, THREE.Bone> = {};
   model.traverse((o) => {
-    if ((o as THREE.Bone).isBone) { B[o.name.replace(/^mixamorig[:_]?/, "")] = o as THREE.Bone; o.userData.rq = o.quaternion.clone(); }
+    // ossos do esqueleto Mixamo; as pontas (HeadTop_End, Toe_End) às vezes chegam como nó comum depois da conversão
+    if ((o as THREE.Bone).isBone || /^mixamorig/.test(o.name)) { B[o.name.replace(/^mixamorig\d*[:_]?/, "")] = o as THREE.Bone; o.userData.rq = o.quaternion.clone(); }
     if ((o as THREE.Mesh).isMesh) { o.frustumCulled = false; }
   });
   model.updateMatrixWorld(true);

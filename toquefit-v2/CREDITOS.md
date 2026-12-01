@@ -9,6 +9,12 @@ Tudo o que a demonstração usa, de onde veio e se pode ser usado comercialmente
 - **Licença:** pelo FAQ da Adobe, personagens e animações da Mixamo podem ser usados sem royalties em projetos pessoais, comerciais e sem fins lucrativos, inclusive em produtos vendidos. O que não pode é redistribuir os arquivos soltos, como asset avulso (por exemplo, em um pacote de modelos). Dentro de um site ou app é permitido.
 - **Conferir:** https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html. Quem baixou da Mixamo precisa ter conta Adobe; vale guardar o comprovante da conta usada.
 
+## Personagem 3D: James (versão com o instrutor)
+
+- **Origem:** Mixamo (Adobe), personagem "James", baixado em FBX (T-pose, sem animação) pela conta Adobe do projeto. O original fica em `assets/james.fbx` (fora do Git, 55 MB).
+- **Conversão:** `node ferramentas/fbx-para-glb.mjs assets/james.fbx assets/james.glb --clarear` e compressão como a da instrutora, em `public/models/james.glb` (cerca de 600 KB). O `--clarear` troca o tecido preto e azul-marinho por grafite, para ele não sumir no fundo escuro; a pele fica igual.
+- **Licença:** a mesma da Michelle (uso comercial dentro do app permitido; não redistribuir o arquivo solto).
+
 ## Animação
 
 - **Sem animação Mixamo.** O pacote não trouxe `bench-press.fbx`. O supino é uma pose calculada por código (IK de dois ossos, em `src/cena/supino.ts`), feita para este projeto. Não há licença de terceiros envolvida.
@@ -20,6 +26,10 @@ Tudo o que a demonstração usa, de onde veio e se pode ser usado comercialmente
 - **Voz:** `pt-BR-FranciscaNeural`, da Microsoft (Azure Neural TTS). Os 10 áudios ficam em `public/audio/supino-reto/`, com os tempos de cada palavra em JSON ao lado.
 - **⚠️ Uso comercial incerto.** O edge-tts usa o serviço de "Ler em voz alta" do navegador Edge, sem contrato com a Microsoft. Para uma demonstração de venda o risco é baixo. Para o produto real, gere os mesmos textos pela **Azure AI Speech oficial**, que tem a mesma voz e devolve os tempos de palavra. O plano gratuito F0 cobre 0,5 milhão de caracteres por mês, e o roteiro inteiro tem cerca de 900. Basta trocar a chamada em `ferramentas/gerar_voz.py` e guardar a chave só em `.env`.
 - Alternativa offline: Piper TTS (MIT). Não achei voz feminina pt-BR com qualidade parecida.
+
+## Voz do instrutor ⚠️
+
+- `pt-BR-AntonioNeural` (Microsoft), gerada com o edge-tts como a da Thalita: `python ferramentas/gerar_voz.py --masculino --roteiro <slug>`, em `public/audio-m/`. Vale o mesmo aviso de uso comercial da voz da instrutora.
 
 ## Fontes (todas SIL Open Font License 1.1, uso comercial permitido)
 

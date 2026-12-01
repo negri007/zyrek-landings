@@ -240,3 +240,11 @@ html.trava-rolagem .wrap { z-index: 80 }
 @keyframes entra-tela { from { opacity: 0; transform: translateY(12px) } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important } }
 .vt-aparelho .palco { view-transition-name: none }
+
+/* trocar entre a instrutora e o instrutor (canto de cima do vídeo) */
+.stage:has(.troca-instr) .who { right: 150px }
+.troca-instr { position: absolute; top: 7px; right: 10px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 11px 4px 9px; border-radius: 999px;
+  border: 1px solid rgba(var(--tint), .18); background: rgba(12, 14, 17, .62); color: var(--ink); font: 650 12px/1 var(--body); cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: border-color .2s, background .2s }
+.troca-instr:hover { border-color: rgba(var(--neon-rgb), .6); background: rgba(12, 14, 17, .8) }
+.troca-instr .ic { width: 15px; height: 15px; color: var(--neon) }

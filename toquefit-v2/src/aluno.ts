@@ -3,6 +3,7 @@ import { animate, inView } from "motion";
 import { DADOS, carregarRoteiro, temAula3d } from "./data/carregar";
 import { aluno, meuTreinoSalvo, nomeAcademia } from "./conta";
 import { botaoTema } from "./ui/tema";
+import { quem, trocarQuem } from "./instrutor";
 import { cartaoDaFicha, ligarCartaoDaFicha, prescricao, slugsDeHoje } from "./meutreino";
 import { avisoHtml, ligarAviso } from "./problemas";
 import { S, blobs, bySlug, contarTreino, exerciciosDe, save, type Maquina } from "./estado";
@@ -128,6 +129,8 @@ export async function renderAluno(slug: string, contarToque: boolean, exId?: str
     chs.innerHTML = r.linha.capitulos.map((c) => `<button type="button" data-t="${c.t0}" aria-current="false">${esc(c.ch)}</button>`).join("");
     player = criarPlayer(host, {
       linha: r.linha, instrutora: r.instrutora, selos: r.selos, reduzido: RM, sem3d, roteiro: m.roteiro, variante: r.variante, fim: proximoPasso(m),
+      ele: quem() === "ele",
+      onTrocarInstrutor() { trocarQuem(); toast(quem() === "ele" ? "Aula com o instrutor" : "Aula com a instrutora"); void renderAluno(slug, false, v?.id); },
       onTrecho(tr) {
         marcarPasso(tr.step);
         const bts = [...chs.querySelectorAll<HTMLButtonElement>("button")];

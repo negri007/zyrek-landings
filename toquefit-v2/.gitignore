@@ -8,3 +8,8 @@ tests/prints
 
 # Netlify (estado local do link do site)
 .netlify
+
+# personagens originais da Mixamo (pesados): o app usa a versão comprimida em public/models
+assets/*.fbx
+ferramentas/.conversor.html
+assets/james.glb

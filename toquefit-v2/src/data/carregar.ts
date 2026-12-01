@@ -21,6 +21,7 @@ import roteiroPuxadaSupinada from "./roteiros/puxada-frontal-supinada.json";
 import roteiroPesosMartelo from "./roteiros/pesos-livres-martelo.json";
 import roteiroFacePull from "./roteiros/crossover-facepull.json";
 import { montarLinha, type Linha, type TrechoRoteiro } from "../player/timeline";
+import { nomeDoInstrutor, pastaAudio } from "../instrutor";
 
 /** Outro exercício feito no mesmo aparelho, com aula 3D própria. O que não tiver aqui vem do aparelho. */
 export interface Variacao {
@@ -84,16 +85,17 @@ const cache = new Map<string, Promise<RoteiroPronto>>();
 export function carregarRoteiro(slug: string, so?: string[]): Promise<RoteiroPronto> | null {
   const r = ROTEIROS[slug];
   if (!r) return null;
-  const chave = slug + (so ? ":" + so.join(",") : "");
+  const pasta = pastaAudio();
+  const chave = pasta + ":" + slug + (so ? ":" + so.join(",") : "");
   if (!cache.has(chave)) {
-    const base = `${import.meta.env.BASE_URL}audio/${r.slug}/`;
+    const base = `${import.meta.env.BASE_URL}${pasta}/${r.slug}/`;
     const trechos = so ? r.trechos.filter((t) => so.includes(t.id)) : r.trechos;
     cache.set(chave, Promise.all(trechos.map((t) =>
       fetch(base + t.id + ".json").then((x) => (x.ok ? x.json() : undefined)).catch(() => undefined),
     )).then((tempos) => {
       const map = Object.fromEntries(trechos.map((t, i) => [t.id, tempos[i]]));
       const selos = Object.fromEntries(trechos.filter((t) => t.selo).map((t) => [t.id, t.selo!]));
-      return { linha: montarLinha(trechos, map, (id) => base + id + ".mp3"), instrutora: r.instrutora, variante: r.variante, selos };
+      return { linha: montarLinha(trechos, map, (id) => base + id + ".mp3"), instrutora: nomeDoInstrutor(r.instrutora), variante: r.variante, selos };
     }));
   }
   return cache.get(chave)!;

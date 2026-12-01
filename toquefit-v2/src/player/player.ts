@@ -23,6 +23,10 @@ export interface OpcoesPlayer {
   sem3d?: boolean;
   onTrecho?(tr: Trecho): void;
   onFim?(): void;
+  /** aula com o instrutor (e não a instrutora) */
+  ele?: boolean;
+  /** botão para trocar entre a instrutora e o instrutor */
+  onTrocarInstrutor?(): void;
 }
 
 const mmss = (s: number) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
@@ -45,17 +49,19 @@ export function criarPlayer(host: HTMLElement, o: OpcoesPlayer) {
   const temVoz = L.trechos.some((x) => x.audio);
   host.classList.add("player");
   host.setAttribute("role", "group");
-  host.setAttribute("aria-label", "Vídeo com a instrutora");
+  const aDela = o.ele ? "o instrutor" : "a instrutora";
+  host.setAttribute("aria-label", "Vídeo com " + aDela);
   host.innerHTML = `
     <div class="stage" data-loading>
       <div class="ov"></div>
       <div class="who"><b>${o.instrutora}</b></div>
+      ${o.onTrocarInstrutor && o.roteiro ? `<button class="troca-instr" type="button" aria-label="Ver a aula com ${o.ele ? "a instrutora" : "o instrutor"}">${icone("pessoa")}<span>Ver com ${o.ele ? "instrutora" : "instrutor"}</span></button>` : ""}
       <span class="selo" hidden></span>
       <div class="big" aria-hidden="true"><span class="big-t"></span><i class="big-x"></i></div>
-      <button class="ouvir" type="button" ${somLiberado || !temVoz ? "hidden" : ""}>${icone("som")}<span>Toque para ouvir a instrutora</span></button>
+      <button class="ouvir" type="button" ${somLiberado || !temVoz ? "hidden" : ""}>${icone("som")}<span>Toque para ouvir ${aDela}</span></button>
       <div class="carregando" role="status">
         <svg viewBox="0 0 160 70" aria-hidden="true">${info.desenho}</svg>
-        <span class="c-t">${info.carregando}</span><span class="c-p num">0%</span>
+        <span class="c-t">${o.ele ? info.carregando.replace("a instrutora", "o instrutor") : info.carregando}</span><span class="c-p num">0%</span>
       </div>
       <button class="volta" type="button" hidden>${icone("repetir")}<span>Voltar à câmera da aula</span></button>
       <span class="dica-giro" aria-hidden="true" hidden>${icone("girar")}<span>Arraste para girar 360°</span></span>
@@ -75,7 +81,7 @@ export function criarPlayer(host: HTMLElement, o: OpcoesPlayer) {
         <button class="ib" data-a="rep" type="button" aria-label="Repetir capítulo">${icone("repetir")}</button>
         <button class="ib txt" data-a="vel" type="button" aria-label="Velocidade 1×" aria-pressed="false">1×</button>
         <button class="ib txt" data-a="cc" type="button" aria-label="Legenda" aria-pressed="true">CC</button>
-        ${temVoz ? `<button class="ib" data-a="som" type="button" aria-label="Voz da instrutora" aria-pressed="${somLiberado}">${icone(somLiberado ? "som" : "mudo")}</button>` : ""}
+        ${temVoz ? `<button class="ib" data-a="som" type="button" aria-label="Voz d${o.ele ? "o instrutor" : "a instrutora"}" aria-pressed="${somLiberado}">${icone(somLiberado ? "som" : "mudo")}</button>` : ""}
         <button class="ib" data-a="tela" type="button" aria-label="Tela cheia" aria-pressed="false">${icone("tela")}</button>
       </div>
     </div>`;
@@ -171,6 +177,12 @@ export function criarPlayer(host: HTMLElement, o: OpcoesPlayer) {
   }
 
   // ---- controles ----
+  // trocar entre a instrutora e o instrutor: sem iniciar o play nem o giro da câmera
+  const bTroca = host.querySelector<HTMLButtonElement>(".troca-instr");
+  if (bTroca) {
+    for (const ev of ["pointerdown", "touchstart"]) bTroca.addEventListener(ev, (e) => e.stopPropagation());
+    bTroca.addEventListener("click", (e) => { e.stopPropagation(); o.onTrocarInstrutor?.(); });
+  }
   const bPlay = $("[data-a=play]"), bVel = $("[data-a=vel]"), bCc = $("[data-a=cc]"), bSom = $("[data-a=som]") || document.createElement("button"), bOuvir = $(".ouvir");
   const bar = $(".bar"), fill = $(".bar-f"), knob = $(".bar-k"), tCur = $(".t-cur");
 

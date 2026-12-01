@@ -5,6 +5,7 @@ Uso:
   python ferramentas/gerar_voz.py cotovelos-errado ...              # só os trechos indicados
   python ferramentas/gerar_voz.py --roteiro leg-press-45            # outro roteiro
   python ferramentas/gerar_voz.py --roteiro leg-press-45 descida    # um trecho de outro roteiro
+  python ferramentas/gerar_voz.py --masculino --roteiro leg-press-45  # voz do instrutor (Antonio) em public/audio-m/
 
 Saída em public/audio/<slug>/: <id>.mp3 e <id>.json com
   { id, dur, words: [{ w, t, d }] }   (t e d em segundos)
@@ -109,13 +110,18 @@ async def gerar(trecho, voz, pasta: Path, ritmo="+2%", tom="+0Hz"):
 
 async def main():
     args = sys.argv[1:]
+    masculino = "--masculino" in args
+    args = [a for a in args if a != "--masculino"]
     slug = "supino-reto"
     if args[:1] == ["--roteiro"]:
         if len(args) < 2:
             sys.exit("Informe o roteiro: --roteiro leg-press-45")
         slug, args = args[1], args[2:]
     rot = json.loads((ROTEIROS / f"{slug}.json").read_text(encoding="utf-8"))
-    pasta = RAIZ / "public" / "audio" / rot["slug"]
+    # versão com o instrutor: voz masculina, mesmo ritmo, pasta própria
+    if masculino:
+        rot["voz"] = "pt-BR-AntonioNeural"
+    pasta = RAIZ / "public" / ("audio-m" if masculino else "audio") / rot["slug"]
     pasta.mkdir(parents=True, exist_ok=True)
     so = set(args)
     for t in rot["trechos"]:

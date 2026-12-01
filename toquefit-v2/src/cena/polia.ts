@@ -3,6 +3,7 @@
 //   (padrão) crossover de cima para baixo, entre as duas torres
 //   "triceps"  tríceps na corda, de frente para a torre, roldana no alto
 //   "rosca"    rosca com a barra, de frente para a torre, roldana embaixo
+//   "facepull" face pull com a corda, de frente para a torre, roldana na altura do rosto
 // Coordenadas locais: x para a frente dela, y para cima, z para os lados; 1 unidade ≈ 85 cm.
 import * as THREE from "three";
 import type { CenaRoteiro, OpcoesCena } from "./motor";
@@ -14,7 +15,7 @@ import { cenaComRoteiro, type PoseBase } from "./roteiro3d";
 import { V, ciclo, lerp, seg, type V3 } from "./util3d";
 import type { Trecho } from "../player/timeline";
 
-type Variante = "crossover" | "triceps" | "rosca";
+type Variante = "crossover" | "triceps" | "rosca" | "facepull";
 
 interface Pose extends PoseBase {
   /** movimento: 0 = posição de partida, 1 = fim do movimento */
@@ -41,8 +42,9 @@ const CAMS_TORRE: Record<string, Enquadramento> = {
 };
 
 export function criarPolia(o: OpcoesCena): CenaRoteiro {
-  const variante: Variante = o.variante === "triceps" || o.variante === "rosca" ? o.variante : "crossover";
-  const iv = ["crossover", "triceps", "rosca"].indexOf(variante);
+  const variante: Variante = o.variante === "triceps" || o.variante === "rosca" || o.variante === "facepull" ? o.variante : "crossover";
+  const iv = ["crossover", "triceps", "rosca", "facepull"].indexOf(variante);
+  const corda_ = variante === "triceps" || variante === "facepull";
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   montarEstudio(scene);
@@ -87,7 +89,7 @@ export function criarPolia(o: OpcoesCena): CenaRoteiro {
   // barra de cima ligando as duas torres
   if (variante === "crossover") tubo(0.03, V(-0.15, 2.25, -1.3), V(-0.15, 2.25, 1.3), metal);
   else tubo(0.03, V(0.95, 2.25, 0), V(0.95, 2.25, -2.7), metal);
-  const ALTURA_ROLDANA = variante === "rosca" ? BAIXO : ALTO;
+  const ALTURA_ROLDANA = variante === "rosca" ? BAIXO : variante === "facepull" ? 1.55 : ALTO;
   const roldanas = torres.map((t) => t.roldana(ALTURA_ROLDANA));
   // a segunda torre dos exercícios de frente fica com a roldana parada embaixo
   if (variante !== "crossover") roldanas[1] = torres[1].roldana(0.9);
@@ -106,7 +108,7 @@ export function criarPolia(o: OpcoesCena): CenaRoteiro {
   }
   const pegadores = variante === "crossover" ? [pegadorD(), pegadorD()] : [];
   // corda do tríceps: dois ramos do ponto de engate até as mãos, com pontas pretas
-  const ramos = variante === "triceps" ? [tubo(0.02, V(), V(0, 1, 0), corda), tubo(0.02, V(), V(0, 1, 0), corda)] : [];
+  const ramos = corda_ ? [tubo(0.02, V(), V(0, 1, 0), corda), tubo(0.02, V(), V(0, 1, 0), corda)] : [];
   const pontas = ramos.map(() => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), escuro); maq.add(b); return b; });
   // barra curta da rosca
   const barra = variante === "rosca" ? tubo(0.017, V(), V(0, 1, 0), metal) : null;
@@ -123,22 +125,22 @@ export function criarPolia(o: OpcoesCena): CenaRoteiro {
     const maoLbl = () => maos[1].clone().add(V(0.06, 0.08, 0.14));
     switch (tr.id) {
       case "posicao": {
-        if (u > tr.cue("pés") - 0.2) P.labels.push({ tx: ["Um pé à frente do outro", "Pés na largura do quadril", "Pés na largura do quadril"][iv], at: V(0.12, 0.05, 0.3) });
+        if (u > tr.cue("pés") - 0.2) P.labels.push({ tx: ["Um pé à frente do outro", "Pés na largura do quadril", "Pés na largura do quadril", "Pés na largura do quadril"][iv], at: V(0.12, 0.05, 0.3) });
         break;
       }
       case "pegada": {
-        if (u > tr.cue("Segure") - 0.2) P.labels.push({ tx: ["Cotovelos levemente dobrados", "Cotovelos colados ao corpo", "Cotovelos colados ao corpo"][iv], at: cotovelos[1].clone().add(V(-0.02, 0.02, 0.16)) });
+        if (u > tr.cue("Segure") - 0.2) P.labels.push({ tx: ["Cotovelos levemente dobrados", "Cotovelos colados ao corpo", "Cotovelos colados ao corpo", "Braços esticados à frente"][iv], at: cotovelos[1].clone().add(V(-0.02, 0.02, 0.16)) });
         break;
       }
       case "subida": {
-        const c = tr.cue(["Feche", "Estenda", "Suba"][iv]), e = c + 1.6;
+        const c = tr.cue(["Feche", "Estenda", "Suba", "Puxe"][iv]), e = c + 1.6;
         P.k = seg(u, c, e);
-        if (u > e - 0.3) P.labels.push({ tx: ["Mãos se encontram à frente", "Braços estendidos", "Só o cotovelo dobra"][iv], at: maoLbl() });
+        if (u > e - 0.3) P.labels.push({ tx: ["Mãos se encontram à frente", "Braços estendidos", "Só o cotovelo dobra", "Cotovelos na altura dos ombros"][iv], at: maoLbl() });
         break;
       }
       case "pico": {
         P.k = 1;
-        if (u > tr.cue("aperte") - 0.2) P.labels.push({ tx: ["Peito contraído", "Tríceps contraído", "Bíceps contraído"][iv], at: peito.clone().add(V(0.12, iv === 0 ? 0 : -0.25, 0.24)) });
+        if (u > tr.cue("aperte") - 0.2) P.labels.push({ tx: ["Peito contraído", "Tríceps contraído", "Bíceps contraído", "Escápulas juntas"][iv], at: peito.clone().add(V(0.12, iv === 0 || iv === 3 ? 0 : -0.25, 0.24)) });
         break;
       }
       case "descida": {
@@ -185,6 +187,12 @@ export function criarPolia(o: OpcoesCena): CenaRoteiro {
       const G = ini.clone().lerp(fim, k).add(V(0.12 * Math.sin(Math.PI * k), 0, 0));
       return { G, eixo: V(0.35, 1, 0.25 * sd).normalize(), palma: V(0.25, -0.35, -sd).normalize(), bend: V(-0.4, 0.45, 1 * sd) };
     }
+    if (variante === "facepull") {
+      // dos braços esticados à frente, na altura do ombro, até as mãos ao lado das orelhas, cotovelos altos e abertos
+      const R = L1 + L2;
+      const ini = S.clone().add(V(R * 0.9, 0.0, -S.z + 0.06 * sd)), fim = S.clone().add(V(0.1, 0.1, 0.1 * sd));
+      return { G: ini.lerp(fim, k), eixo: V(0, 1, 0), palma: V(0, 0, -sd), bend: V(-0.3, 0.6, 1 * sd) };
+    }
     // tríceps e rosca: cotovelo parado ao lado do corpo, o antebraço gira em volta dele
     const E = S.clone().add(V(0.06, -L1 * 0.97, 0.04 * sd));
     if (variante === "triceps") {
@@ -205,9 +213,9 @@ export function criarPolia(o: OpcoesCena): CenaRoteiro {
     if (!HUM) return;
     const h = HUM;
     // crossover com o tronco um pouco à frente; o tranco joga o corpo para trás e para a frente
-    const base = variante === "crossover" ? 10 : variante === "triceps" ? 6 : 0;
-    h.girarCorpo(base + (variante === "rosca" ? -8 : 9) * P.tranco, V(0, 0.95, 0), V(0, -0.015, 0));
-    h.curvarColuna(variante === "rosca" ? -9 * P.tranco : 4 + 6 * P.tranco);
+    const base = variante === "crossover" ? 10 : variante === "triceps" ? 6 : variante === "facepull" ? -4 : 0;
+    h.girarCorpo(base + (variante === "rosca" || variante === "facepull" ? -8 : 9) * P.tranco, V(0, 0.95, 0), V(0, -0.015, 0));
+    h.curvarColuna(variante === "rosca" || variante === "facepull" ? -9 * P.tranco : 4 + 6 * P.tranco);
     for (let i = 0; i < 2; i++) {
       const s = h.side[i];
       h.setLeg(s, tornozelos[i], V(1, 0, 0.1 * s.sd), pontasPe[i]);
@@ -223,11 +231,12 @@ export function criarPolia(o: OpcoesCena): CenaRoteiro {
     // cabos: das roldanas até os pegadores (crossover), até o engate da corda (tríceps) ou até a barra (rosca)
     if (variante === "crossover") {
       for (let i = 0; i < 2; i++) ligar(cabos[i], roldanas[i], alvos[i]);
-    } else if (variante === "triceps") {
-      const J = alvos[0].clone().add(alvos[1]).multiplyScalar(0.5).add(V(0.03, 0.2, 0));
+    } else if (corda_) {
+      // engate da corda: acima das mãos no tríceps, à frente delas no face pull
+      const J = alvos[0].clone().add(alvos[1]).multiplyScalar(0.5).add(variante === "facepull" ? V(0.2, 0.0, 0) : V(0.03, 0.2, 0));
       ligar(cabos[0], roldanas[0], J);
       for (let i = 0; i < 2; i++) {
-        const fimR = alvos[i].clone().add(V(0, -0.07, 0));
+        const fimR = alvos[i].clone().add(variante === "facepull" ? V(0, -0.06, 0) : V(0, -0.07, 0));
         ligar(ramos[i], J, fimR);
         pontas[i].position.copy(fimR);
       }

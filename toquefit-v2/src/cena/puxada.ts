@@ -35,6 +35,9 @@ const CAMS: Record<string, Enquadramento> = {
 };
 
 export function criarPuxada(o: OpcoesCena): CenaRoteiro {
+  // variação "supinada": mãos na largura dos ombros, palmas viradas para ela (mais bíceps)
+  const supinada = o.variante === "supinada";
+  const pegaZ = supinada ? 0.22 : PEGA_Z;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   montarEstudio(scene);
@@ -102,7 +105,7 @@ export function criarPuxada(o: OpcoesCena): CenaRoteiro {
       case "pegada": {
         P.tronco = 0;
         P.ombros = u > tr.cue("largura") - 0.3;
-        if (u > tr.cue("pegada") - 0.2) P.labels.push({ tx: "Mãos além dos ombros", at: barraLbl() });
+        if (u > tr.cue("pegada") - 0.2) P.labels.push({ tx: supinada ? "Palmas viradas para você" : "Mãos além dos ombros", at: barraLbl() });
         break;
       }
       case "inclinacao": {
@@ -164,7 +167,7 @@ export function criarPuxada(o: OpcoesCena): CenaRoteiro {
       const S0 = h.ombro(h.side[0]).add(h.ombro(h.side[1])).multiplyScalar(0.5);
       cabeca.copy(h.cabeca());
       // em cima: braços quase estendidos acima dos ombros; embaixo: barra no alto do peito (ou atrás da nuca)
-      const meioZ = PEGA_Z - Math.abs(h.side[1].S.z);
+      const meioZ = pegaZ - Math.abs(h.side[1].S.z);
       const alto = S0.clone().add(V(0.04, Math.sqrt(Math.max(0.02, (BRACO * 0.95) ** 2 - meioZ ** 2)), 0));
       const frente = S0.clone().add(V(0.2, -0.04, 0));
       const atras = S0.clone().add(V(-0.16, 0.16, 0));
@@ -179,8 +182,10 @@ export function criarPuxada(o: OpcoesCena): CenaRoteiro {
         const ankle = V(joelho.x + 0.04, Math.max(0.1, joelho.y - s.Lp), joelho.z);
         h.setLeg(s, ankle, V(0, 1, 0), ankle.clone().add(V(0.16, -0.04, 0.02 * sd)));
         // pegada pronada na barra: palmas para a frente; com os braços em cima o ombro sobe junto
-        const G = B.clone().setZ(PEGA_Z * sd);
-        const { E, W, S } = h.segurar(s, G, { eixo: V(0, 0, 1), palma: V(1, 0, 0), bend: V(-0.15, -1, 0.9 * sd), clavicula: 0.3 * (1 - P.puxa) + 0.08 });
+        const G = B.clone().setZ(pegaZ * sd);
+        const { E, W, S } = h.segurar(s, G, supinada
+          ? { eixo: V(0, 0, 1), palma: V(-1, 0, 0), bend: V(0.35, -1, 0.35 * sd), clavicula: 0.3 * (1 - P.puxa) + 0.08 }
+          : { eixo: V(0, 0, 1), palma: V(1, 0, 0), bend: V(-0.15, -1, 0.9 * sd), clavicula: 0.3 * (1 - P.puxa) + 0.08 });
         cotovelos[i].copy(E); maos[i].copy(W); ombros[i].copy(S);
         ombroL[i].visible = ombroOp > 0.02;
         if (ombroL[i].visible) ligar(ombroL[i], V(S.x + 0.03, S.y - 0.25, S.z), V(S.x + 0.03, alto.y + 0.12, S.z));

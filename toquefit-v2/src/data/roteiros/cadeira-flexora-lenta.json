@@ -1,0 +1,76 @@
+{
+  "slug": "cadeira-flexora-lenta",
+  "instrutora": "Prof.ª Camila Rocha · CREF 054321-G/SP",
+  "voz": "pt-BR-ThalitaMultilingualNeural",
+  "ritmo": "+4%",
+  "variacaoDe": "cadeira-flexora",
+  "variante": "lenta",
+  "nota": "Variação da cadeira flexora: mesma cena (src/cena/flexora.ts), volta em 4 segundos (variante \"lenta\").",
+  "trechos": [
+    {
+      "id": "ajuste",
+      "ch": "Ajuste",
+      "cam": "close",
+      "step": 0,
+      "pausa": 1.6,
+      "say": "Alinhe o [[joelho com o eixo|ok]] da máquina e deixe o rolo logo atrás do tornozelo."
+    },
+    {
+      "id": "apoio",
+      "ch": "Posição",
+      "cam": "side",
+      "step": 0,
+      "pausa": 1.4,
+      "say": "Desça o [[apoio sobre as coxas|ok]] e segure as alças laterais."
+    },
+    {
+      "id": "flexao",
+      "ch": "Flexão",
+      "cam": "tq",
+      "step": 1,
+      "pausa": 0.6,
+      "say": "Flexione as pernas e traga o rolo [[para baixo do banco|ok]]."
+    },
+    {
+      "id": "pico",
+      "ch": "Flexão",
+      "cam": "close",
+      "step": 2,
+      "pausa": 0.8,
+      "say": "Segure [[1 segundo|ok|grande]] no final do movimento."
+    },
+    {
+      "id": "volta",
+      "ch": "Volta lenta",
+      "cam": "side",
+      "step": 3,
+      "pausa": 1.2,
+      "replay": {
+        "de": 0.2,
+        "ate": 3.0,
+        "vel": 0.5
+      },
+      "say": "Agora a diferença. Volte bem devagar, em [[4 segundos|ok|grande]], até estender as pernas."
+    },
+    {
+      "id": "certo",
+      "ch": "Controle",
+      "cam": "tq",
+      "step": 3,
+      "pausa": 3.4,
+      "selo": {
+        "tx": "Certo",
+        "tom": "good"
+      },
+      "say": "O certo é sentir o posterior [[o movimento todo|ok]], principalmente na volta."
+    },
+    {
+      "id": "final",
+      "ch": "Séries",
+      "cam": "side",
+      "step": 3,
+      "pausa": 2.0,
+      "say": "Faça assim todas as repetições e descanse [[1 minuto|ok]]. Mandou bem!"
+    }
+  ]
+}

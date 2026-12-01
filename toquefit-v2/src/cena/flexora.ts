@@ -33,6 +33,8 @@ const CAMS: Record<string, Enquadramento> = {
 };
 
 export function criarFlexora(o: OpcoesCena): CenaRoteiro {
+  // variação "lenta": a volta dura 4 segundos (mais tempo sob tensão no posterior)
+  const VOLTA = o.variante === "lenta" ? 4.2 : 2.4;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   montarEstudio(scene);
@@ -83,7 +85,7 @@ export function criarFlexora(o: OpcoesCena): CenaRoteiro {
       }
       case "volta": {
         const c = tr.cue("Volte");
-        P.ang = lerp(FIM, INICIO, seg(u, c, c + 2.4));
+        P.ang = lerp(FIM, INICIO, seg(u, c, c + VOLTA));
         if (u > tr.cue("estender") - 0.2) P.labels.push({ tx: "Volta controlada até o fim", at: cad.rolo(INICIO) });
         break;
       }

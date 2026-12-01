@@ -73,7 +73,8 @@ const PILHA: InfoCena = {
 const CATALOGO: Record<string, InfoCena> = { "supino-reto": SUPINO, "leg-press-45": LEG_PRESS, "cadeira-extensora": EXTENSORA, "cadeira-flexora": FLEXORA, desenvolvimento: DESENVOLVIMENTO, "remada-baixa": REMADA, "puxada-frontal": PUXADA,
   "cadeira-extensora-pausa": EXTENSORA, "supino-reto-fechada": SUPINO, "leg-press-45-pes-altos": LEG_PRESS,
   "pesos-livres": PESOS, "pesos-livres-desenvolvimento": PESOS, "pesos-livres-lateral": PESOS,
-  crossover: POLIA, "crossover-triceps": POLIA, "crossover-rosca": POLIA };
+  crossover: POLIA, "crossover-triceps": POLIA, "crossover-rosca": POLIA,
+  "cadeira-flexora-lenta": FLEXORA, "puxada-frontal-supinada": PUXADA, "pesos-livres-martelo": PESOS, "crossover-facepull": POLIA };
 
 /** Cena de um roteiro; sem roteiro, a pilha de anilhas. */
 export const infoCena = (roteiro?: string) => (roteiro && CATALOGO[roteiro]) || PILHA;

@@ -133,7 +133,28 @@
       ],
       "roteiro": "puxada-frontal",
       "exercicio": "Puxada frontal",
-      "foco": "Dorsais e bíceps"
+      "foco": "Dorsais e bíceps",
+      "variacoes": [
+        {
+          "id": "supinada",
+          "nome": "Pegada supinada",
+          "foco": "Dorsais e bíceps",
+          "roteiro": "puxada-frontal-supinada",
+          "adjust": "Rolo prendendo as coxas · mãos na largura dos ombros",
+          "sets": "3 × 10",
+          "rest": "60 s",
+          "steps": [
+            "Prenda as coxas no rolo.",
+            "Segure a barra com as palmas viradas para você, na largura dos ombros.",
+            "Incline o tronco um pouco para trás.",
+            "Puxe até o alto do peito e volte em 2 segundos."
+          ],
+          "errs": [
+            "Balançar o tronco para puxar.",
+            "Não estender os braços na volta."
+          ]
+        }
+      ]
     },
     {
       "slug": "cadeira-extensora",
@@ -228,7 +249,27 @@
       ],
       "roteiro": "cadeira-flexora",
       "exercicio": "Cadeira flexora",
-      "foco": "Posterior da coxa"
+      "foco": "Posterior da coxa",
+      "variacoes": [
+        {
+          "id": "lenta",
+          "nome": "Descida lenta",
+          "foco": "Posterior da coxa",
+          "roteiro": "cadeira-flexora-lenta",
+          "sets": "3 × 10",
+          "rest": "60 s",
+          "steps": [
+            "Alinhe o joelho com o eixo da máquina.",
+            "Desça o apoio sobre as coxas e segure as alças.",
+            "Flexione as pernas e segure 1 segundo.",
+            "Volte bem devagar, em 4 segundos."
+          ],
+          "errs": [
+            "Soltar o peso na volta.",
+            "Tirar o quadril do banco."
+          ]
+        }
+      ]
     },
     {
       "slug": "desenvolvimento",
@@ -317,6 +358,25 @@
             "Jogar o tronco para trás para subir.",
             "Soltar o peso de uma vez na volta."
           ]
+        },
+        {
+          "id": "facepull",
+          "nome": "Face pull",
+          "foco": "Ombros (parte de trás) e escápulas",
+          "roteiro": "crossover-facepull",
+          "adjust": "Roldana na altura do rosto · corda",
+          "sets": "3 × 12–15",
+          "rest": "45 a 60 s",
+          "steps": [
+            "De frente para a polia, roldana na altura do rosto.",
+            "Segure a corda com os braços esticados à frente.",
+            "Puxe em direção ao rosto, abrindo os cotovelos para cima.",
+            "Volte em 2 segundos até esticar os braços."
+          ],
+          "errs": [
+            "Jogar o corpo para trás.",
+            "Deixar os cotovelos caírem abaixo dos ombros."
+          ]
         }
       ]
     },
@@ -379,6 +439,24 @@
           "errs": [
             "Subir acima da linha do ombro.",
             "Encolher os ombros perto das orelhas."
+          ]
+        },
+        {
+          "id": "martelo",
+          "nome": "Rosca martelo",
+          "foco": "Bíceps e antebraço",
+          "roteiro": "pesos-livres-martelo",
+          "sets": "3 × 10–12",
+          "rest": "60 s",
+          "steps": [
+            "Em pé, halteres ao lado do corpo, palmas para dentro.",
+            "Cotovelos colados ao corpo.",
+            "Suba dobrando só o cotovelo, sem girar o punho.",
+            "Desça em 2 segundos."
+          ],
+          "errs": [
+            "Jogar o tronco para trás.",
+            "Girar o punho durante a subida."
           ]
         }
       ]

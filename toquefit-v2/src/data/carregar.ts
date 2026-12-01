@@ -16,6 +16,10 @@ import roteiroPesosLat from "./roteiros/pesos-livres-lateral.json";
 import roteiroPolia from "./roteiros/crossover.json";
 import roteiroPoliaTriceps from "./roteiros/crossover-triceps.json";
 import roteiroPoliaRosca from "./roteiros/crossover-rosca.json";
+import roteiroFlexoraLenta from "./roteiros/cadeira-flexora-lenta.json";
+import roteiroPuxadaSupinada from "./roteiros/puxada-frontal-supinada.json";
+import roteiroPesosMartelo from "./roteiros/pesos-livres-martelo.json";
+import roteiroFacePull from "./roteiros/crossover-facepull.json";
 import { montarLinha, type Linha, type TrechoRoteiro } from "../player/timeline";
 
 /** Outro exercício feito no mesmo aparelho, com aula 3D própria. O que não tiver aqui vem do aparelho. */
@@ -59,6 +63,10 @@ const ROTEIROS: Record<string, Roteiro> = {
   crossover: roteiroPolia as Roteiro,
   "crossover-triceps": roteiroPoliaTriceps as Roteiro,
   "crossover-rosca": roteiroPoliaRosca as Roteiro,
+  "cadeira-flexora-lenta": roteiroFlexoraLenta as Roteiro,
+  "puxada-frontal-supinada": roteiroPuxadaSupinada as Roteiro,
+  "pesos-livres-martelo": roteiroPesosMartelo as Roteiro,
+  "crossover-facepull": roteiroFacePull as Roteiro,
 };
 /** o exercício tem aula com a instrutora 3D */
 export const temAula3d = (roteiro?: string) => !!roteiro && roteiro in ROTEIROS;

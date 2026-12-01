@@ -34,4 +34,8 @@ export const CENAS: Record<string, (o: OpcoesCena) => CenaRoteiro> = {
   crossover: criarPolia,
   "crossover-triceps": criarPolia,
   "crossover-rosca": criarPolia,
+  "cadeira-flexora-lenta": criarFlexora,
+  "puxada-frontal-supinada": criarPuxada,
+  "pesos-livres-martelo": criarPesos,
+  "crossover-facepull": criarPolia,
 };

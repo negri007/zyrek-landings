@@ -12,7 +12,7 @@ import { cenaComRoteiro, type PoseBase } from "./roteiro3d";
 import { V, ciclo, lerp, seg, type V3 } from "./util3d";
 import type { Trecho } from "../player/timeline";
 
-type Variante = "rosca" | "desenvolvimento" | "lateral";
+type Variante = "rosca" | "martelo" | "desenvolvimento" | "lateral";
 
 interface Pose extends PoseBase {
   /** movimento dos braços: 0 = posição de partida, 1 = fim do movimento */
@@ -31,7 +31,8 @@ const CAMS: Record<string, Enquadramento> = {
 };
 
 export function criarPesos(o: OpcoesCena): CenaRoteiro {
-  const variante: Variante = o.variante === "desenvolvimento" || o.variante === "lateral" ? o.variante : "rosca";
+  const variante: Variante = o.variante === "desenvolvimento" || o.variante === "lateral" || o.variante === "martelo" ? o.variante : "rosca";
+  const rosca = variante === "rosca" || variante === "martelo";
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   montarEstudio(scene);
@@ -96,22 +97,22 @@ export function criarPesos(o: OpcoesCena): CenaRoteiro {
     switch (tr.id) {
       case "posicao": {
         if (u > tr.cue("largura") - 0.2) P.labels.push({ tx: "Pés na largura do quadril", at: V(0.08, 0.05, 0.3) });
-        if (u > tr.cue("palmas") - 0.2) P.labels.push({ tx: variante === "rosca" ? "Palmas para a frente" : "Halteres firmes nas mãos", at: maoLbl() });
+        if (u > tr.cue("palmas") - 0.2) P.labels.push({ tx: variante === "rosca" ? "Palmas para a frente" : variante === "martelo" ? "Palmas viradas para o corpo" : "Halteres firmes nas mãos", at: maoLbl() });
         break;
       }
       case "cotovelos": {
-        if (u > tr.cue("cotovelos") - 0.2) P.labels.push({ tx: variante === "rosca" ? "Cotovelos ao lado do corpo" : variante === "lateral" ? "Cotovelos levemente dobrados" : "Cotovelos abaixo das mãos", at: cotLbl() });
+        if (u > tr.cue("cotovelos") - 0.2) P.labels.push({ tx: rosca ? "Cotovelos ao lado do corpo" : variante === "lateral" ? "Cotovelos levemente dobrados" : "Cotovelos abaixo das mãos", at: cotLbl() });
         break;
       }
       case "subida": {
         const c = tr.cue("Suba"), e = tr.cue("cotovelo") + 0.4;
         P.k = seg(u, c, e);
-        if (u > e - 0.3) P.labels.push({ tx: variante === "rosca" ? "Só o cotovelo dobra" : variante === "lateral" ? "Até a linha do ombro" : "Quase estender", at: maoLbl() });
+        if (u > e - 0.3) P.labels.push({ tx: rosca ? "Só o cotovelo dobra" : variante === "lateral" ? "Até a linha do ombro" : "Quase estender", at: maoLbl() });
         break;
       }
       case "pico": {
         P.k = 1;
-        if (u > tr.cue("aperte") - 0.2) P.labels.push({ tx: variante === "rosca" ? "Bíceps contraído" : "Ombro trabalhando", at: ombros[1].clone().add(V(0.02, -0.12, 0.2)) });
+        if (u > tr.cue("aperte") - 0.2) P.labels.push({ tx: variante === "rosca" ? "Bíceps contraído" : variante === "martelo" ? "Bíceps e antebraço" : "Ombro trabalhando", at: ombros[1].clone().add(V(0.02, -0.12, 0.2)) });
         break;
       }
       case "descida": {
@@ -152,11 +153,13 @@ export function criarPesos(o: OpcoesCena): CenaRoteiro {
   function braco(i: number, k: number) {
     const h = HUM!, s = h.side[i], sd = s.sd, S = h.ombro(s);
     const L1 = s.L1, L2 = s.L2 + s.hand.palmLen * 0.62;
-    if (variante === "rosca") {
+    if (rosca) {
       // cotovelo parado ao lado do corpo; o antebraço gira para a frente e para cima
+      // (no martelo, a pegada é neutra: palmas para o corpo e o halter em pé)
       const E = S.clone().add(V(0.03, -L1 * 0.98, 0.03 * sd));
       const a = lerp(10, 140, k) * (Math.PI / 180);
       const dir = V(Math.sin(a), -Math.cos(a), 0);
+      if (variante === "martelo") return { G: E.clone().addScaledVector(dir, L2), eixo: V(Math.cos(a), Math.sin(a), 0), palma: V(0, 0, -sd), bend: V(-1, -0.15, 0.15 * sd) };
       return { G: E.clone().addScaledVector(dir, L2), eixo: Z, palma: V(Math.cos(a), Math.sin(a), 0), bend: V(-1, -0.15, 0.15 * sd) };
     }
     if (variante === "desenvolvimento") {

@@ -15,6 +15,8 @@ export interface OpcoesPlayer {
   reduzido: boolean;
   /** roteiro gravado: abre a cena 3D da instrutora; sem ele, a pilha de anilhas */
   roteiro?: string;
+  /** variação do exercício que a cena deve mostrar */
+  variante?: string;
   /** cartão no fim do vídeo: o que o aluno faz agora */
   fim?: { titulo: string; texto: string; proximo?: { texto: string; ir: () => void } };
   /** só para testes: usa a imagem estática no lugar da cena 3D */
@@ -141,7 +143,7 @@ export function criarPlayer(host: HTMLElement, o: OpcoesPlayer) {
         if (!m) { estatica(); return; }
         const criar = o.roteiro ? mod.CENAS[o.roteiro] : undefined;
         if (criar) {
-          cena = criar({ linha: () => L, tempo: () => t, overlay: ov, reduzido: o.reduzido, evitar: () => caixas([".ouvir", ".selo", ".replay", ".who b", ".big.on", ".volta", ".dica-giro"]) });
+          cena = criar({ linha: () => L, tempo: () => t, overlay: ov, reduzido: o.reduzido, variante: o.variante, evitar: () => caixas([".ouvir", ".selo", ".replay", ".who b", ".big.on", ".volta", ".dica-giro"]) });
           if (import.meta.env.DEV) (window as unknown as { __cena: typeof cena }).__cena = cena;
           const minha = cena;
           liberar = () => mod.descartarCena(minha.scene);

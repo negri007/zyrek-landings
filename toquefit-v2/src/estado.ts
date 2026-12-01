@@ -1,6 +1,6 @@
 // Estado da demonstração: dados de exemplo + tudo o que o aluno faz (toques, avaliações, chamados).
 // Fica no navegador; na versão real isso vem da API de cada academia.
-import { DADOS, type Aparelho } from "./data/carregar";
+import { DADOS, temAula3d, type Aparelho } from "./data/carregar";
 
 export interface Maquina extends Aparelho {
   t7: number; // toques nos últimos 7 dias
@@ -55,7 +55,17 @@ function load(): Estado | null {
     if (!r) return null;
     const e = JSON.parse(r) as Estado;
     // roteiros gravados depois que o estado foi salvo passam a valer para os aparelhos de exemplo
-    for (const m of e.machines) m.roteiro = DADOS.aparelhos.find((a) => a.slug === m.slug)?.roteiro;
+    // (e também os exercícios de cada aparelho, que crescem a cada aula 3D nova)
+    for (const m of e.machines) {
+      const a = DADOS.aparelhos.find((x) => x.slug === m.slug);
+      m.roteiro = a?.roteiro;
+      if (a?.roteiro) m.video = true; // ganhou aula 3D depois que o estado foi salvo
+      m.exercicio = a?.exercicio; m.foco = a?.foco; m.variacoes = a?.variacoes;
+    }
+    // aparelhos e estações novos nos dados de exemplo (ex.: pesos livres) entram também em estados já salvos
+    for (const a of DADOS.aparelhos) {
+      if (!e.machines.some((m) => m.slug === a.slug)) e.machines.push({ ...a, steps: a.steps.slice(), errs: a.errs.slice(), t7: 0, videoName: "" });
+    }
     // estados salvos antes de existir o registro de treino e a origem do toque
     e.fins ||= {};
     e.series ||= {};
@@ -81,5 +91,25 @@ export function contarTreino(tipo: "fins" | "series", slug: string) {
   S[tipo][slug] = (S[tipo][slug] || 0) + 1;
   save();
 }
-/** vídeos enviados pela gaveta nesta sessão (só na memória) */
+/**
+ * Vídeos próprios da academia enviados nesta sessão (só na memória), por exercício:
+ * a chave é o aparelho ("supino-reto") ou o aparelho com a variação ("supino-reto/fechada").
+ * Sem vídeo próprio, o exercício mostra a aula com a instrutora 3D.
+ */
 export const blobs: Record<string, string> = {};
+export const nomesVideo: Record<string, string> = {};
+export function usarVideo(chave: string, f: File) {
+  if (blobs[chave]) URL.revokeObjectURL(blobs[chave]);
+  blobs[chave] = URL.createObjectURL(f);
+  nomesVideo[chave] = f.name;
+}
+export function voltarParaInstrutora(chave: string) {
+  if (blobs[chave]) URL.revokeObjectURL(blobs[chave]);
+  delete blobs[chave];
+  delete nomesVideo[chave];
+}
+
+/** exercícios do aparelho com aula 3D: o principal primeiro, depois as variações */
+export function exerciciosDe(m: Maquina) {
+  return [{ id: "", nome: m.exercicio || m.name, foco: m.foco }, ...(m.variacoes || []).filter((v) => temAula3d(v.roteiro))];
+}

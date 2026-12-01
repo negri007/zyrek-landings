@@ -1,0 +1,83 @@
+{
+  "slug": "crossover-rosca",
+  "instrutora": "Prof.ª Camila Rocha · CREF 054321-G/SP",
+  "voz": "pt-BR-ThalitaMultilingualNeural",
+  "ritmo": "+4%",
+  "variacaoDe": "crossover",
+  "variante": "rosca",
+  "nota": "Rosca na polia baixa: mesma cena (src/cena/polia.ts), variante \"rosca\", de frente para a torre.",
+  "trechos": [
+    {
+      "id": "posicao",
+      "ch": "Posição",
+      "cam": "side",
+      "step": 0,
+      "pausa": 1.4,
+      "say": "De frente para a polia baixa, com os [[pés na largura do quadril|ok]] e a barra nas mãos, palmas para cima."
+    },
+    {
+      "id": "pegada",
+      "ch": "Cotovelos",
+      "cam": "side",
+      "step": 1,
+      "pausa": 1.2,
+      "say": "Segure com os [[cotovelos colados ao corpo|ok]] e o peito aberto."
+    },
+    {
+      "id": "subida",
+      "ch": "Subida",
+      "cam": "close",
+      "step": 2,
+      "pausa": 0.6,
+      "say": "Suba a barra [[soltando o ar|ok]], dobrando só o cotovelo."
+    },
+    {
+      "id": "pico",
+      "ch": "Subida",
+      "cam": "close",
+      "step": 2,
+      "pausa": 0.8,
+      "say": "Lá em cima, [[aperte o bíceps|ok]] por um instante."
+    },
+    {
+      "id": "descida",
+      "ch": "Volta",
+      "cam": "side",
+      "step": 3,
+      "pausa": 0.6,
+      "say": "Volte em [[2 segundos|ok|grande]], até quase esticar o braço."
+    },
+    {
+      "id": "tranco-errado",
+      "ch": "Tronco",
+      "cam": "side",
+      "step": 2,
+      "pausa": 1.4,
+      "selo": {
+        "tx": "Errado",
+        "tom": "bad"
+      },
+      "say": "Jogar o tronco para trás é roubar com a [[lombar|bad]]. [[Assim não.|bad]]"
+    },
+    {
+      "id": "certo",
+      "ch": "Controle",
+      "cam": "front",
+      "step": 3,
+      "pausa": 3.2,
+      "selo": {
+        "tx": "Certo",
+        "tom": "good"
+      },
+      "say": "O certo é o tronco [[parado|ok]] e o cabo puxando o tempo todo."
+    },
+    {
+      "id": "final",
+      "ch": "Séries",
+      "cam": "front",
+      "step": 3,
+      "pausa": 2.0,
+      "say": "Faça as repetições assim e descanse [[1 minuto|ok]] entre as séries. Mandou bem!"
+    }
+  ]
+}

@@ -173,9 +173,13 @@ export function criarSupino(o: OpcoesCena) {
   // fundo: onde a barra toca o peito (BX = linha do mamilo; menor = mais perto do pescoço)
   const atP = (p: number, fundo = BX) => ({ bx: lerp(PX, fundo, p), by: lerp(TOP, BOT, p) });
 
+  // variação "fechada": a aula inteira com as mãos na largura dos ombros (mais tríceps)
+  const fechada = o.variante === "fechada";
+  const GRIP0 = fechada ? GC : GP;
+
   // ---- coreografia: cada trecho usa o tempo das palavras ditas ----
   function pose(tr: Trecho, u: number): Pose {
-    const P: Pose = { bx: PX, by: TOP, grip: GP, mix: 1, ang: 52, cunha: "", depth: false, width: false, barra: 1, fantasma: false, labels: [] };
+    const P: Pose = { bx: PX, by: TOP, grip: GRIP0, mix: 1, ang: 52, cunha: "", depth: false, width: false, barra: 1, fantasma: false, labels: [] };
     const D = tr.t1 - tr.t0;
     switch (tr.id) {
       case "posicao": {
@@ -192,7 +196,8 @@ export function criarSupino(o: OpcoesCena) {
         if (u < c) { P.bx = RX; P.by = RY; }
         else if (u < c + 1.2) { P.bx = RX; P.by = lerp(RY, RY + 0.07, seg(u, c, c + 1.2)); }
         else { const k = seg(u, c + 1.2, c + 2.6); P.bx = lerp(RX, PX, k); P.by = lerp(RY + 0.07, TOP, k); }
-        P.labels.push({ tx: "Largura dos ombros", at: V(-0.15, TOP + 0.18, -SZ), tom: "dim" },
+        if (fechada) P.labels.push({ tx: "Mãos na largura dos ombros", at: V(-1.05, TOP + 0.19, GC) });
+        else P.labels.push({ tx: "Largura dos ombros", at: V(-0.15, TOP + 0.18, -SZ), tom: "dim" },
           { tx: "Mãos um pouco mais abertas", at: V(-1.05, TOP + 0.19, GP) });
         break;
       }

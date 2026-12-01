@@ -17,6 +17,8 @@ export interface OpcoesCena {
   tempo: () => number;
   overlay: HTMLElement;
   reduzido: boolean;
+  /** variação do exercício no mesmo aparelho (ex.: "fechada" no supino, "pes-altos" no leg press) */
+  variante?: string;
   /** caixas da interface por cima do vídeo (aviso, selos) que os rótulos também devem evitar */
   evitar?: () => Caixa[];
 }

@@ -1,0 +1,71 @@
+{
+  "slug": "cadeira-extensora-pausa",
+  "instrutora": "Prof.ª Camila Rocha · CREF 054321-G/SP",
+  "voz": "pt-BR-ThalitaMultilingualNeural",
+  "ritmo": "+4%",
+  "variacaoDe": "cadeira-extensora",
+  "nota": "Variação da cadeira extensora: mesma cena (src/cena/extensora.ts), com 3 segundos parada lá em cima.",
+  "trechos": [
+    {
+      "id": "ajuste",
+      "ch": "Ajuste",
+      "cam": "close",
+      "step": 0,
+      "pausa": 1.8,
+      "say": "Mesmo ajuste de sempre: [[joelho no eixo|ok]] da máquina e o rolo logo acima do tornozelo."
+    },
+    {
+      "id": "posicao",
+      "ch": "Posição",
+      "cam": "side",
+      "step": 1,
+      "pausa": 1.4,
+      "say": "Segure as [[alças laterais|ok]] e cole o quadril no banco."
+    },
+    {
+      "id": "subida",
+      "ch": "Subida",
+      "cam": "tq",
+      "step": 2,
+      "pausa": 0.6,
+      "say": "Estenda as pernas até [[quase travar|ok]], soltando o ar."
+    },
+    {
+      "id": "pico",
+      "ch": "Pausa",
+      "cam": "close",
+      "step": 2,
+      "pausa": 2.2,
+      "say": "Agora a diferença: segure [[3 segundos|ok|grande]] lá em cima, apertando bem a coxa."
+    },
+    {
+      "id": "descida",
+      "ch": "Descida",
+      "cam": "side",
+      "step": 3,
+      "pausa": 0.6,
+      "replay": {
+        "de": 0.2,
+        "ate": 3.0,
+        "vel": 0.5
+      },
+      "say": "Depois desça devagar, em [[2 segundos|ok|grande]], sem deixar o peso bater."
+    },
+    {
+      "id": "certo",
+      "ch": "Controle",
+      "cam": "tq",
+      "step": 3,
+      "pausa": 3.2,
+      "say": "O certo é parar de verdade lá em cima, [[sem embalo|ok]], controlando a volta."
+    },
+    {
+      "id": "final",
+      "ch": "Séries",
+      "cam": "side",
+      "step": 3,
+      "pausa": 2.0,
+      "say": "Faça as repetições assim e descanse [[1 minuto|ok]] entre as séries. Mandou bem!"
+    }
+  ]
+}

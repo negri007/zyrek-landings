@@ -14,8 +14,11 @@ import { ligarGaveta, renderPainel, fecharGaveta } from "./painel";
 import { icone } from "./ui/icones";
 import { animate } from "motion";
 import { $, RM, entrar, esc, toast } from "./ui/util";
+import { botaoTema, corRgb, ligarTema } from "./ui/tema";
 
-const GRUPOS = ["Peito", "Costas", "Pernas", "Ombros", "Braços", "Glúteos", "Abdômen", "Cardio"];
+ligarTema();
+
+const GRUPOS = ["Peito", "Costas", "Pernas", "Ombros", "Braços", "Glúteos", "Abdômen", "Cardio", "Corpo todo"];
 
 $("app").innerHTML = `
 <div class="bg" aria-hidden="true"><div class="floor"></div></div>
@@ -26,6 +29,7 @@ $("app").innerHTML = `
     <a class="tab" id="tab-painel" href="#painel">Painel da academia</a>
   </nav>
   <span class="credit">Dados de exemplo</span>
+  ${botaoTema()}
 </div></header>
 
 <main class="wrap gutter">
@@ -87,8 +91,8 @@ $("app").innerHTML = `
         <ul class="calls" id="calls" aria-live="polite"></ul>
       </div>
       <div class="ag-col">
-        <div class="card-h"><h2>Aparelhos sem vídeo</h2><span id="vcount"></span></div>
-        <ul class="calls pend" id="pend"></ul>
+        <div class="card-h"><h2>Aulas dos exercícios</h2><span id="vcount"></span></div>
+        <div class="aulas-res" id="aulas-res"></div>
       </div>
     </section>
     <section class="card alunos" id="alunos" aria-label="Alunos e fichas"></section>
@@ -100,6 +104,11 @@ $("app").innerHTML = `
         <tbody id="tbody"></tbody>
       </table></div>
     </div>
+    <section class="card aulas" id="aulas" aria-labelledby="aulas-t">
+      <div class="card-h"><h2 id="aulas-t">Aulas dos exercícios</h2><span id="aulas-n"></span></div>
+      <p class="aulas-sub">Cada exercício já vem com a aula da instrutora 3D. Se a academia preferir, troque por um vídeo gravado por vocês.</p>
+      <div class="aulas-l" id="aulas-l"></div>
+    </section>
     <p class="demo-note">Números de exemplo. Na versão real, cada academia entra com login próprio e vê só os dados dela.</p>
   </section>
 </main>
@@ -111,8 +120,8 @@ $("app").innerHTML = `
   <form class="dr-b" id="form" novalidate>
     <div class="f"><label for="f-name">Nome do aparelho</label><input type="text" id="f-name" autocomplete="off" aria-describedby="f-name-err"><span class="err" id="f-name-err" hidden>Digite o nome do aparelho.</span></div>
     <div class="f"><label for="f-group">Grupo muscular</label><select id="f-group">${GRUPOS.map((g) => `<option>${g}</option>`).join("")}</select></div>
-    <div class="f"><label for="f-video">Vídeo explicativo</label>
-      <div class="drop">${icone("enviar", "drop-ic")}<span class="cur" id="f-video-cur">Nenhum vídeo enviado</span><input type="file" id="f-video" accept="video/*"><span class="hint">Grave com o celular, de preferência com o instrutor. O vídeo aparece na hora para quem encostar na tag.</span></div></div>
+    <div class="f"><label for="f-video">Vídeo da academia (opcional)</label>
+      <div class="drop">${icone("enviar", "drop-ic")}<span class="cur" id="f-video-cur">Usando a aula com a instrutora 3D</span><input type="file" id="f-video" accept="video/*"><span class="hint">Sem vídeo próprio, o aluno vê a aula com a instrutora 3D. Se enviar, o vídeo gravado pela academia toca no lugar dela.</span></div></div>
     <div class="f"><label for="f-adjust">Ajuste antes de começar</label><input type="text" id="f-adjust" autocomplete="off" aria-describedby="h-adj"><span class="hint" id="h-adj">Ex.: Banco na posição 4</span></div>
     <div class="f"><label for="f-sets">Séries sugeridas</label><input type="text" id="f-sets" autocomplete="off" aria-describedby="h-sets"><span class="hint" id="h-sets">Ex.: 3 × 10–12</span></div>
     <div class="f"><label for="f-steps">Passo a passo</label><textarea id="f-steps" aria-describedby="h-steps"></textarea><span class="hint" id="h-steps">Um passo por linha.</span></div>
@@ -196,11 +205,14 @@ function trocarTela() {
   }
   // app instalado (ou endereço sem #): aluno conectado abre direto na ficha dele
   if (!h && aluno()) { location.replace("#treino"); return; }
-  let slug = h.startsWith("m-") ? h.slice(2) : null;
+  // #m-<aparelho> abre o exercício principal; #m-<aparelho>/<variação>, outro exercício no mesmo aparelho
+  const [s0, ex] = h.startsWith("m-") ? h.slice(2).split("/") : [null, undefined];
+  let slug = s0;
   if (!slug || !bySlug(slug)) slug = slugAtual() && bySlug(slugAtual()!) ? slugAtual()! : S.machines[0].slug;
   mostrar("aluno");
-  document.title = bySlug(slug)!.name + " · ToqueFit";
-  renderAluno(slug, true);
+  const ap = bySlug(slug)!, v = ap.variacoes?.find((x) => x.id === ex);
+  document.title = (v ? v.nome + " · " : "") + ap.name + " · ToqueFit";
+  renderAluno(slug, true, v?.id);
   // a aba volta para o aparelho que está aberto agora (mostrar() roda antes de ele ser trocado)
   $<HTMLAnchorElement>("tab-aluno").href = "#m-" + slug;
 }
@@ -216,7 +228,7 @@ function chamadosMudaram(antes: number) {
     if (pend > antes) {
       toast("Novo chamado: aluno esperando instrutor");
       const li = document.querySelector<HTMLElement>("#calls .wait");
-      if (li && !RM) animate(li, { backgroundColor: ["rgba(255, 181, 71, .22)", "rgba(255, 181, 71, 0)"] }, { duration: 1.6 });
+      if (li && !RM) animate(li, { backgroundColor: [`rgba(${corRgb("--warn-rgb")}, .22)`, `rgba(${corRgb("--warn-rgb")}, 0)`] }, { duration: 1.6 });
     }
   } else desenharCta("sync");
 }

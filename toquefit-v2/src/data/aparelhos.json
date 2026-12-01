@@ -39,7 +39,30 @@
         "Abrir os cotovelos a 90°, forçando o ombro.",
         "Quicar a barra no peito."
       ],
-      "roteiro": "supino-reto"
+      "roteiro": "supino-reto",
+      "exercicio": "Supino reto",
+      "foco": "Peito, tríceps e ombros",
+      "variacoes": [
+        {
+          "id": "fechada",
+          "nome": "Pegada fechada",
+          "foco": "Tríceps e peito",
+          "roteiro": "supino-reto-fechada",
+          "adjust": "Banco na posição 3 · mãos na largura dos ombros",
+          "sets": "3 × 8–10",
+          "rest": "60 a 90 s",
+          "steps": [
+            "Deite com os pés firmes no chão e os olhos abaixo da barra.",
+            "Segure a barra com as mãos na largura dos ombros.",
+            "Desça com os cotovelos perto do corpo até a parte de baixo do peito.",
+            "Empurre soltando o ar até estender os braços."
+          ],
+          "errs": [
+            "Abrir os cotovelos para os lados.",
+            "Fechar demais a pegada e forçar o punho."
+          ]
+        }
+      ]
     },
     {
       "slug": "leg-press-45",
@@ -62,7 +85,30 @@
         "Tirar o quadril do banco na descida.",
         "Deixar os joelhos caírem para dentro."
       ],
-      "roteiro": "leg-press-45"
+      "roteiro": "leg-press-45",
+      "exercicio": "Leg press tradicional",
+      "foco": "Quadríceps e glúteos",
+      "variacoes": [
+        {
+          "id": "pes-altos",
+          "nome": "Pés altos",
+          "foco": "Glúteos e posterior da coxa",
+          "roteiro": "leg-press-45-pes-altos",
+          "adjust": "Encosto na posição 5 · pés acima do meio da plataforma",
+          "sets": "4 × 10–12",
+          "rest": "90 s",
+          "steps": [
+            "Apoie as costas inteiras no encosto.",
+            "Coloque os pés acima do meio da plataforma, um pouco além do quadril.",
+            "Desça em 3 segundos, sem tirar o quadril do banco.",
+            "Empurre pelo calcanhar e pare antes de travar os joelhos."
+          ],
+          "errs": [
+            "Tirar o quadril do banco na descida.",
+            "Deixar os joelhos caírem para dentro."
+          ]
+        }
+      ]
     },
     {
       "slug": "puxada-frontal",
@@ -85,7 +131,9 @@
         "Puxar a barra atrás da nuca.",
         "Balançar o tronco para ganhar impulso."
       ],
-      "roteiro": "puxada-frontal"
+      "roteiro": "puxada-frontal",
+      "exercicio": "Puxada frontal",
+      "foco": "Dorsais e bíceps"
     },
     {
       "slug": "cadeira-extensora",
@@ -108,7 +156,29 @@
         "Usar impulso no início do movimento.",
         "Deixar a carga bater na pilha entre as repetições."
       ],
-      "roteiro": "cadeira-extensora"
+      "roteiro": "cadeira-extensora",
+      "exercicio": "Cadeira extensora",
+      "foco": "Quadríceps",
+      "variacoes": [
+        {
+          "id": "pausa",
+          "nome": "Com pausa em cima",
+          "foco": "Quadríceps",
+          "roteiro": "cadeira-extensora-pausa",
+          "sets": "3 × 10",
+          "rest": "60 s",
+          "steps": [
+            "Alinhe o joelho com o eixo da máquina.",
+            "Segure as alças e cole o quadril no banco.",
+            "Estenda as pernas e segure 3 segundos lá em cima.",
+            "Desça em 2 segundos, sem deixar o peso bater."
+          ],
+          "errs": [
+            "Contar a pausa rápido demais.",
+            "Chutar o peso para subir."
+          ]
+        }
+      ]
     },
     {
       "slug": "remada-baixa",
@@ -131,7 +201,9 @@
         "Curvar a lombar para alcançar o puxador.",
         "Jogar o tronco para trás a cada repetição."
       ],
-      "roteiro": "remada-baixa"
+      "roteiro": "remada-baixa",
+      "exercicio": "Remada baixa",
+      "foco": "Costas e bíceps"
     },
     {
       "slug": "cadeira-flexora",
@@ -154,7 +226,9 @@
         "Tirar o quadril do banco.",
         "Encurtar o movimento na volta."
       ],
-      "roteiro": "cadeira-flexora"
+      "roteiro": "cadeira-flexora",
+      "exercicio": "Cadeira flexora",
+      "foco": "Posterior da coxa"
     },
     {
       "slug": "desenvolvimento",
@@ -177,28 +251,136 @@
         "Arquear a lombar para empurrar mais peso.",
         "Descer demais e perder a tensão no ombro."
       ],
-      "roteiro": "desenvolvimento"
+      "roteiro": "desenvolvimento",
+      "exercicio": "Desenvolvimento na máquina",
+      "foco": "Ombros e tríceps"
     },
     {
       "slug": "crossover",
-      "name": "Crossover",
+      "name": "Polia (crossover)",
       "group": "Peito",
       "tag": "TF-A08",
       "w": 5,
-      "video": false,
-      "dur": 0,
-      "adjust": "Polias na altura dos ombros",
+      "video": true,
+      "dur": 44,
+      "adjust": "Roldanas no alto · um pegador em cada mão",
       "sets": "3 × 12–15",
       "rest": "45 a 60 s",
       "steps": [
-        "Dê um passo à frente com os pegadores nas mãos.",
-        "Incline levemente o tronco.",
-        "Junte as mãos à frente do peito em arco.",
-        "Volte abrindo os braços devagar."
+        "Dê um passo à frente com os pegadores nas mãos, um pé à frente do outro.",
+        "Cotovelos levemente dobrados, tronco um pouco inclinado.",
+        "Feche os braços em arco até as mãos se encontrarem à frente.",
+        "Volte abrindo os braços devagar, sem deixar o peso bater."
       ],
       "errs": [
         "Dobrar demais os cotovelos e transformar em supino.",
         "Deixar os pesos baterem na volta."
+      ],
+      "exercicio": "Crossover",
+      "foco": "Peito",
+      "roteiro": "crossover",
+      "variacoes": [
+        {
+          "id": "triceps",
+          "nome": "Tríceps na corda",
+          "foco": "Tríceps",
+          "roteiro": "crossover-triceps",
+          "adjust": "Roldana no alto · corda",
+          "sets": "3 × 12",
+          "rest": "45 a 60 s",
+          "steps": [
+            "De frente para a polia alta, pés na largura do quadril.",
+            "Cotovelos colados ao corpo.",
+            "Estenda os braços para baixo e abra um pouco a corda no final.",
+            "Volte devagar até o antebraço ficar quase na horizontal."
+          ],
+          "errs": [
+            "Jogar o corpo em cima da corda.",
+            "Deixar os cotovelos irem para a frente."
+          ]
+        },
+        {
+          "id": "rosca",
+          "nome": "Rosca na polia",
+          "foco": "Bíceps",
+          "roteiro": "crossover-rosca",
+          "adjust": "Roldana embaixo · barra reta",
+          "sets": "3 × 10–12",
+          "rest": "45 a 60 s",
+          "steps": [
+            "De frente para a polia baixa, barra nas mãos, palmas para cima.",
+            "Cotovelos colados ao corpo, peito aberto.",
+            "Suba a barra dobrando só o cotovelo.",
+            "Volte em 2 segundos até quase esticar o braço."
+          ],
+          "errs": [
+            "Jogar o tronco para trás para subir.",
+            "Soltar o peso de uma vez na volta."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "pesos-livres",
+      "name": "Pesos livres",
+      "group": "Corpo todo",
+      "tag": "TF-A09",
+      "w": 9,
+      "video": true,
+      "dur": 40,
+      "adjust": "Escolha uma carga que você controla nas 12 repetições",
+      "sets": "3 × 10–12",
+      "rest": "60 s",
+      "steps": [
+        "Em pé, pés na largura do quadril e joelhos destravados.",
+        "Cotovelos colados ao lado do corpo.",
+        "Suba dobrando só o cotovelo e aperte o bíceps lá em cima.",
+        "Desça em 2 segundos, até quase esticar o braço."
+      ],
+      "errs": [
+        "Jogar o tronco para trás para subir o peso.",
+        "Deixar os cotovelos irem para a frente."
+      ],
+      "roteiro": "pesos-livres",
+      "exercicio": "Rosca direta",
+      "foco": "Bíceps",
+      "variacoes": [
+        {
+          "id": "desenvolvimento",
+          "nome": "Desenvolvimento",
+          "foco": "Ombros e tríceps",
+          "roteiro": "pesos-livres-desenvolvimento",
+          "sets": "3 × 10",
+          "rest": "60 a 90 s",
+          "steps": [
+            "Em pé, abdômen firme, halteres na altura das orelhas.",
+            "Cotovelos abaixo das mãos, um pouco à frente do corpo.",
+            "Suba acima da cabeça sem travar o cotovelo.",
+            "Desça em 2 segundos até a altura das orelhas."
+          ],
+          "errs": [
+            "Arquear a lombar para empurrar.",
+            "Bater um halter no outro lá em cima."
+          ]
+        },
+        {
+          "id": "lateral",
+          "nome": "Elevação lateral",
+          "foco": "Ombros",
+          "roteiro": "pesos-livres-lateral",
+          "sets": "3 × 12–15",
+          "rest": "45 a 60 s",
+          "steps": [
+            "Em pé, halteres ao lado do corpo, palmas para dentro.",
+            "Cotovelos levemente dobrados o tempo todo.",
+            "Suba os braços para os lados até a linha do ombro.",
+            "Desça em 2 segundos, sem deixar cair."
+          ],
+          "errs": [
+            "Subir acima da linha do ombro.",
+            "Encolher os ombros perto das orelhas."
+          ]
+        }
       ]
     }
   ],
@@ -225,6 +407,10 @@
   "avaliacoes": {
     "ajudou": 41,
     "naoAjudou": 6,
-    "motivos": { "O ajuste não ficou claro": 3, "Rápido demais": 2, "Meu aparelho é diferente": 1 }
+    "motivos": {
+      "O ajuste não ficou claro": 3,
+      "Rápido demais": 2,
+      "Meu aparelho é diferente": 1
+    }
   }
 }

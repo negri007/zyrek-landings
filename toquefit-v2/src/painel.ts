@@ -1,6 +1,6 @@
 // Painel da academia: tudo o que o aluno faz no celular aparece aqui.
 import { animate, stagger } from "motion";
-import { DAILY, S, blobs, bySlug, restaurar, save } from "./estado";
+import { DAILY, S, blobs, bySlug, exerciciosDe, nomesVideo, restaurar, save, usarVideo, voltarParaInstrutora, type Maquina } from "./estado";
 import { esquecerAtual } from "./aluno";
 import { $, RM, ago, contar, esc, fmt, toast } from "./ui/util";
 import { animarBarraCarregada, barraCarregada } from "./ui/academia";
@@ -87,17 +87,17 @@ export function renderPainel(animar: boolean) {
   $("mcount").textContent = S.machines.length + " com tag NFC";
   const dia = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
   $("ph-sub").textContent = dia.charAt(0).toUpperCase() + dia.slice(1) + " · " + S.machines.length + " aparelhos com tag";
-  // tabela só com o que muda de uma linha para outra: o selo aparece só no aparelho sem vídeo,
+  // tabela só com o que muda de uma linha para outra: quantos exercícios o aparelho tem,
   // a coluna "Treino hoje" só quando algum aluno já registrou treino, e o nome abre a página do aparelho
   const algumHoje = S.machines.some((m) => (S.series[m.slug] || 0) + (S.fins[m.slug] || 0) > 0);
   $("tbody").closest("table")!.classList.toggle("sem-hoje", !algumHoje);
   const topo = sorted[0]?.t7 ? sorted[0].slug : "";
   $("tbody").innerHTML = S.machines.map((m) => `<tr${m.slug === topo ? ` class="topo"` : ""}>
-    <td><a class="m-nome" href="#m-${m.slug}" title="Ver a página que o aluno vê"><b>${esc(m.name)}</b></a>${m.slug === topo ? `<span class="pill neon mais-usado">Mais usado</span>` : ""}<small>${esc(m.group)}${!m.video ? ` <span class="pill no">Sem vídeo</span>` : ""}</small></td>
+    <td><a class="m-nome" href="#m-${m.slug}" title="Ver a página que o aluno vê"><b>${esc(m.name)}</b></a>${m.slug === topo ? `<span class="pill neon mais-usado">Mais usado</span>` : ""}<small>${esc(m.group)}${exerciciosDe(m).length > 1 ? ` · ${exerciciosDe(m).length} exercícios` : ""}</small></td>
     <td><span class="tg">${esc(m.tag)}</span></td>
     <td><div class="cell-n"><span class="num">${fmt(m.t7)}</span>${haltere(m.t7 / max, "mini-h")}</div></td>
     <td>${hoje(m.slug)}</td>
-    <td><div class="row-acts"><button type="button" data-edit="${m.slug}" aria-label="${m.video ? "Editar" : "Enviar vídeo do"} ${esc(m.name)}">${m.video ? "Editar" : "Enviar vídeo"}</button></div></td></tr>`).join("");
+    <td><div class="row-acts"><button type="button" data-edit="${m.slug}" aria-label="Editar ${esc(m.name)}">Editar</button></div></td></tr>`).join("");
   // halteres: o eixo acende até o valor e as anilhas deslizam até lá
   const halteres = document.querySelectorAll<HTMLElement>(".haltere");
   halteres.forEach((h, k) => {
@@ -111,7 +111,7 @@ export function renderPainel(animar: boolean) {
   if (animar) animarBarraCarregada($("kpis"));
   document.querySelectorAll<HTMLButtonElement>("[data-edit]").forEach((b) => (b.onclick = () => abrirGaveta(b.dataset.edit!, b)));
 
-  // faixa "agora": o que a equipe resolve primeiro (aluno parado esperando, aparelho que a tag abre sem vídeo)
+  // faixa "agora": o que a equipe resolve primeiro (aluno parado esperando) e o resumo das aulas
   const espera = S.calls.filter((c) => !c.done), atendidos = S.calls.filter((c) => c.done);
   $("ccount").textContent = pend ? pend + " aguardando" : "";
   $("calls").innerHTML = (espera.length
@@ -123,12 +123,7 @@ export function renderPainel(animar: boolean) {
     }).join("")
     : `<li class="empty-s">${icone("check", "ok-ic")}Ninguém esperando agora. Quando um aluno tocar em "Chamar instrutor", ele aparece aqui.</li>`)
     + (atendidos.length ? `<li class="hist">${atendidos.length} ${atendidos.length > 1 ? "chamados atendidos" : "chamado atendido"} · último ${ago(Math.max(...atendidos.map((c) => c.at)))}</li>` : "");
-  const semVideo = S.machines.filter((m) => !m.video);
-  $("vcount").textContent = semVideo.length ? String(semVideo.length) : "";
-  $("pend").innerHTML = semVideo.length
-    ? semVideo.map((m) => `<li><div><b>${esc(m.name)}</b><small><b class="num">${fmt(m.t7)}</b> ${m.t7 === 1 ? "aluno tocou" : "alunos tocaram"} na tag esta semana e não viram vídeo</small></div><button class="btn sm" type="button" data-edit="${m.slug}" aria-label="Enviar vídeo do ${esc(m.name)}">Enviar vídeo</button></li>`).join("")
-    : `<li class="empty-s">${icone("check", "ok-ic")}Todos os aparelhos têm vídeo.</li>`;
-  document.querySelectorAll<HTMLButtonElement>("#pend [data-edit]").forEach((b) => (b.onclick = () => abrirGaveta(b.dataset.edit!, b)));
+  renderAulas();
   document.querySelectorAll<HTMLButtonElement>("[data-done]").forEach((b) => (b.onclick = async () => {
     const c = S.calls.find((x) => String(x.id) === b.dataset.done);
     if (c) c.done = true;
@@ -175,8 +170,8 @@ function renderGrafico(today: number, animar: boolean) {
   const y = (v: number) => T + (H - T - B) * (1 - v / top);
   const bw = (W - L - R) / data.length;
   const d0 = new Date(); d0.setHours(0, 0, 0, 0);
-  let g = `<defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A525C"/><stop offset="1" stop-color="#2A2F36"/></linearGradient>
-  <linearGradient id="gNeon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3FF2C"/><stop offset="1" stop-color="#9AA41C"/></linearGradient>
+  let g = `<defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--bar-1)"/><stop offset="1" style="stop-color: var(--bar-2)"/></linearGradient>
+  <linearGradient id="gNeon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--gn-1)"/><stop offset="1" style="stop-color: var(--gn-2)"/></linearGradient>
   <filter id="glow" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   for (let v = 0; v <= top; v += step) g += `<line class="grid-l" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${v}</text>`;
   data.forEach((v, i) => {
@@ -247,7 +242,7 @@ export function abrirGaveta(slug: string | null, de?: HTMLElement) {
   $<HTMLInputElement>("f-sets").value = m ? m.sets : "3 × 10–12";
   $<HTMLTextAreaElement>("f-steps").value = m ? m.steps.join("\n") : "";
   $<HTMLInputElement>("f-video").value = "";
-  $("f-video-cur").textContent = m && m.video ? "Vídeo atual: " + (m.videoName || "vídeo.mp4") : "Nenhum vídeo enviado";
+  $("f-video-cur").textContent = m && nomesVideo[m.slug] ? "Vídeo da academia: " + nomesVideo[m.slug] : m && !m.roteiro && !blobs[m.slug] ? "Aula com a instrutora 3D em produção" : "Usando a aula com a instrutora 3D";
   $("f-link-wrap").hidden = !m;
   if (m) {
     $("f-link").textContent = linkDaTag(m.slug);
@@ -319,8 +314,7 @@ export function ligarGaveta() {
       S.machines.push(m);
     }
     if (arquivo) {
-      if (blobs[m.slug]) URL.revokeObjectURL(blobs[m.slug]);
-      blobs[m.slug] = URL.createObjectURL(arquivo);
+      usarVideo(m.slug, arquivo);
       m.video = true; m.videoName = arquivo.name;
       if (!m.dur) m.dur = 30;
     }
@@ -368,10 +362,59 @@ export function ligarGaveta() {
     confirmar = false;
     bReset.textContent = "Restaurar exemplo";
     bReset.classList.remove("perigo");
-    Object.keys(blobs).forEach((k) => { URL.revokeObjectURL(blobs[k]); delete blobs[k]; });
+    Object.keys(blobs).forEach((k) => voltarParaInstrutora(k));
     restaurar();
     esquecerAtual();
     renderPainel(true);
     toast("Dados de exemplo restaurados");
   };
+}
+
+/* ---------- Aulas dos exercícios ---------- */
+/** cada exercício de cada aparelho: aula da instrutora 3D (padrão) ou o vídeo próprio da academia */
+function linhasDeAulas() {
+  return S.machines.flatMap((m: Maquina) => exerciciosDe(m).map((x) => {
+    const chave = x.id ? m.slug + "/" + x.id : m.slug;
+    const tem3d = x.id ? true : !!m.roteiro;
+    return { m, x, chave, proprio: !!blobs[chave], tem3d };
+  }));
+}
+function renderAulas() {
+  const ls = linhasDeAulas();
+  const proprios = ls.filter((l) => l.proprio).length, em3d = ls.filter((l) => !l.proprio && l.tem3d).length;
+  const producao = ls.length - proprios - em3d;
+  $("vcount").textContent = "";
+  $("aulas-res").innerHTML = `<p class="ar-n"><b class="num">${ls.length}</b> exercícios nos aparelhos</p>
+    <ul class="ar-l"><li><span class="pill neon">Instrutora 3D</span><b class="num">${em3d}</b></li><li><span class="pill">Vídeo da academia</span><b class="num">${proprios}</b></li>${producao ? `<li><span class="pill">Aula 3D em produção</span><b class="num">${producao}</b></li>` : ""}</ul>
+    <button class="btn sm" type="button" id="ver-aulas">Ver as aulas</button>`;
+  $("ver-aulas").onclick = () => $("aulas").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
+  $("aulas-n").textContent = ls.length + " exercícios em " + S.machines.length + " aparelhos";
+  $("aulas-l").innerHTML = S.machines.map((m) => {
+    const minhas = ls.filter((l) => l.m === m);
+    return `<div class="au-g"><h3>${esc(m.name)} <small>${esc(m.tag)}</small></h3><ul>${minhas.map((l) => `<li>
+      <div class="au-t"><b>${esc(l.x.nome)}</b>${l.x.foco ? `<small>${esc(l.x.foco)}</small>` : ""}</div>
+      ${l.proprio
+        ? `<span class="pill au-p">Vídeo da academia</span><span class="au-a"><a class="btn sm" href="#m-${l.chave}">Ver</a><button class="btn sm" type="button" data-volta="${esc(l.chave)}">Voltar para a instrutora</button></span>`
+        : l.tem3d
+          ? `<span class="pill neon au-p">Instrutora 3D</span><span class="au-a"><a class="btn sm" href="#m-${l.chave}">Ver</a><label class="btn sm au-up">Usar vídeo da academia<input type="file" accept="video/*" data-up="${esc(l.chave)}"></label></span>`
+          : `<span class="pill au-p">Aula 3D em produção</span><span class="au-a"><label class="btn sm au-up">Usar vídeo da academia<input type="file" accept="video/*" data-up="${esc(l.chave)}"></label></span>`}
+    </li>`).join("")}</ul></div>`;
+  }).join("");
+  document.querySelectorAll<HTMLInputElement>("#aulas-l [data-up]").forEach((inp) => (inp.onchange = () => {
+    const f = inp.files?.[0];
+    if (!f) return;
+    const chave = inp.dataset.up!, m = bySlug(chave.split("/")[0]);
+    usarVideo(chave, f);
+    if (m && !chave.includes("/")) { m.video = true; m.videoName = f.name; if (!m.dur) m.dur = 30; save(); }
+    renderAulas();
+    toast("Vídeo da academia no lugar da instrutora");
+  }));
+  document.querySelectorAll<HTMLButtonElement>("#aulas-l [data-volta]").forEach((b) => (b.onclick = () => {
+    const chave = b.dataset.volta!, m = bySlug(chave.split("/")[0]);
+    voltarParaInstrutora(chave);
+    // aparelho ainda sem aula 3D volta a mostrar o aviso de "a caminho"
+    if (m && !chave.includes("/") && !m.roteiro) { m.video = false; save(); }
+    renderAulas();
+    toast("Voltou para a aula com a instrutora 3D");
+  }));
 }

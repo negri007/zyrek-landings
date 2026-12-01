@@ -1,9 +1,10 @@
 // Visão do aluno: o celular que abre ao encostar na tag NFC do aparelho.
 import { animate, inView } from "motion";
-import { DADOS, carregarRoteiro } from "./data/carregar";
+import { DADOS, carregarRoteiro, temAula3d } from "./data/carregar";
 import { aluno, meuTreinoSalvo, nomeAcademia } from "./conta";
+import { botaoTema } from "./ui/tema";
 import { cartaoDaFicha, ligarCartaoDaFicha, prescricao, slugsDeHoje } from "./meutreino";
-import { S, blobs, bySlug, contarTreino, save, type Maquina } from "./estado";
+import { S, blobs, bySlug, contarTreino, exerciciosDe, save, type Maquina } from "./estado";
 import { criarPlayer } from "./player/player";
 import { montarLinha } from "./player/timeline";
 import { icone } from "./ui/icones";
@@ -42,30 +43,39 @@ function estimado(s: string, dur: number) {
   return { dur, words: ws.map((w, i) => { const d = (fala * sil[i]) / tot; const r = { w, t, d }; t += d; return r; }) };
 }
 
-export async function renderAluno(slug: string, contarToque: boolean) {
-  const base = bySlug(slug)!;
+export async function renderAluno(slug: string, contarToque: boolean, exId?: string) {
+  const ap = bySlug(slug)!;
+  // variação: o que ela não define vem do aparelho
+  const v = ap.variacoes?.find((x) => x.id === exId && temAula3d(x.roteiro));
+  const base: Maquina = v
+    ? { ...ap, roteiro: v.roteiro, adjust: v.adjust ?? ap.adjust, sets: v.sets ?? ap.sets, rest: v.rest ?? ap.rest, steps: v.steps, errs: v.errs ?? [], video: true }
+    : ap;
   // aluno conectado: séries e descanso da ficha dele valem no lugar da sugestão do aparelho
   const p = prescricao(slug);
-  const m: Maquina = p ? { ...base, sets: p.sets, rest: p.rest || base.rest } : base;
+  const m: Maquina = p && !v ? { ...base, sets: p.sets, rest: p.rest || base.rest } : base;
   const g = ++geracao;
-  if (contarToque && slug !== atual) { base.t7++; S.extra++; S.origem[origemProx]++; save(); }
+  if (contarToque && slug !== atual) { ap.t7++; S.extra++; S.origem[origemProx]++; save(); }
   origemProx = "nfc";
   atual = slug;
   pararAluno();
-  const blob = blobs[slug];
+  // vídeo próprio da academia, por exercício: toca no lugar da aula com a instrutora 3D
+  const chaveVideo = v ? slug + "/" + v.id : slug;
+  const blob = blobs[chaveVideo];
+  const exs = exerciciosDe(ap), exAtual = exs.find((x) => x.id === (v?.id || "")) || exs[0];
   const temRoteiro = !!m.roteiro && m.video && !blob;
   const sc = $("p-scroll");
   sc.innerHTML = `
-    <div class="p-head"><span class="gym">${esc(nomeAcademia())}</span><span class="p-head-r">${aluno() ? `<a class="p-meu" href="#treino">Meu treino</a>` : ""}${salaAtual() ? `<span class="ao-vivo-chip" title="Ligado ao painel da sala ${esc(salaAtual()!)}"><i aria-hidden="true"></i><span class="av-wait">Conectando</span><span class="av-ok">Ao vivo</span><span class="av-off">Sem conexão</span></span>` : ""}<span class="tagcode">${esc(m.tag)}</span></span></div>
+    <div class="p-head"><span class="gym">${esc(nomeAcademia())}</span><span class="p-head-r">${aluno() ? `<a class="p-meu" href="#treino">Meu treino</a>` : ""}${salaAtual() ? `<span class="ao-vivo-chip" title="Ligado ao painel da sala ${esc(salaAtual()!)}"><i aria-hidden="true"></i><span class="av-wait">Conectando</span><span class="av-ok">Ao vivo</span><span class="av-off">Sem conexão</span></span>` : ""}<span class="tagcode">${esc(m.tag)}</span>${botaoTema(true)}</span></div>
     ${!m.video
-      ? `<div class="player vazio"><div>${icone("nfc", "vazio-ic")}<b>Vídeo em gravação</b><p>A academia ainda está gravando este aparelho. Siga o passo a passo ou chame um instrutor.</p></div></div>`
+      ? `<div class="player vazio"><div>${icone("nfc", "vazio-ic")}<b>Aula com a instrutora a caminho</b><p>A aula 3D deste aparelho está sendo preparada. Siga o passo a passo ou chame um instrutor.</p></div></div>`
       : blob
         ? `<div class="player"><video src="${blob}" controls playsinline autoplay muted preload="auto"></video></div>`
         : `<div id="player"></div>`}
     ${temRoteiro ? `<div class="chapters" id="chapters" role="group" aria-label="Capítulos"></div>` : ""}
     <div class="m-title"><h1>${esc(m.name)}</h1><span class="chip">${esc(m.group)}</span></div>
+    ${exs.length > 1 ? `<nav class="exs" aria-label="Exercícios neste aparelho"><span class="exs-k">Exercícios neste aparelho</span><div class="exs-l">${exs.map((x) => `<a href="#m-${slug}${x.id ? "/" + x.id : ""}" aria-current="${x === exAtual ? "page" : "false"}"><b>${esc(x.nome)}</b>${x.foco ? `<small>${esc(x.foco)}</small>` : ""}</a>`).join("")}</div></nav>` : exAtual.foco ? `<p class="ex-foco">${esc(exAtual.foco)}</p>` : ""}
     ${cartaoDaFicha(slug)}
-    ${m.video && !blob ? `<p class="note hide-m">${temRoteiro ? "Demonstração com instrutora 3D. Na versão real toca o vídeo gravado pela academia." : "Prévia da demonstração. Na versão real toca o vídeo gravado pela academia."}</p>` : ""}
+    ${blob ? `<p class="note hide-m">Vídeo gravado pela academia.</p>` : ""}
     ${cartoes(m)}
     <section class="sec"><h2>Passo a passo</h2><ol class="steps" id="steps">${m.steps.map((s) => `<li><span>${esc(s)}</span></li>`).join("")}</ol></section>
     ${m.errs?.length ? `<section class="sec"><h2>Evite</h2><ul class="errs">${m.errs.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></section>` : ""}
@@ -99,7 +109,7 @@ export async function renderAluno(slug: string, contarToque: boolean) {
     }));
     (fb.querySelector("[data-mot]") as HTMLElement).focus();
   }));
-  ligarCartaoDaFicha(slug, () => { if (atual === slug) void renderAluno(slug, false); });
+  ligarCartaoDaFicha(slug, () => { if (atual === slug) void renderAluno(slug, false, v?.id); });
   $("taglink").textContent = "#m-" + slug;
   renderLista(slug);
 
@@ -114,7 +124,7 @@ export async function renderAluno(slug: string, contarToque: boolean) {
     const chs = $("chapters");
     chs.innerHTML = r.linha.capitulos.map((c) => `<button type="button" data-t="${c.t0}" aria-current="false">${esc(c.ch)}</button>`).join("");
     player = criarPlayer(host, {
-      linha: r.linha, instrutora: r.instrutora, selos: r.selos, reduzido: RM, sem3d, roteiro: m.roteiro, fim: proximoPasso(m),
+      linha: r.linha, instrutora: r.instrutora, selos: r.selos, reduzido: RM, sem3d, roteiro: m.roteiro, variante: r.variante, fim: proximoPasso(m),
       onTrecho(tr) {
         marcarPasso(tr.step);
         const bts = [...chs.querySelectorAll<HTMLButtonElement>("button")];
@@ -292,7 +302,7 @@ export function renderLista(slug: string) {
   resumoHoje();
   const ml = $("mlist"), hoje = slugsDeHoje();
   ml.innerHTML = S.machines.map((m) => `<button class="mbtn${feitoHoje(m.slug) ? " feito" : ""}" type="button" data-go="${m.slug}" aria-current="${m.slug === slug}">${hoje.has(m.slug) ? `<span class="mb-hoje">Hoje</span>` : ""}
-      ${anilha("mb-an")}<span class="mb-t"><b>${esc(m.name)}</b><small><span class="tg">${esc(m.tag)}</span> · ${esc(m.group)}${!m.video ? " · sem vídeo" : m.roteiro ? " · instrutora 3D" : ""}</small></span>${feitoHoje(m.slug) ? `<span class="mb-ok" title="Feito hoje">${icone("check")}<span class="sr">Feito hoje</span></span>` : ""}</button>`).join("");
+      ${anilha("mb-an")}<span class="mb-t"><b>${esc(m.name)}</b><small><span class="tg">${esc(m.tag)}</span> · ${esc(m.group)}${exerciciosDe(m).length > 1 ? ` · ${exerciciosDe(m).length} exercícios` : m.roteiro ? " · instrutora 3D" : ""}</small></span>${feitoHoje(m.slug) ? `<span class="mb-ok" title="Feito hoje">${icone("check")}<span class="sr">Feito hoje</span></span>` : ""}</button>`).join("");
   // aparelho que acabou de ser concluído: o ✓ entra com uma mola
   for (const m of S.machines) {
     if (!feitoHoje(m.slug) || jaFeitos.has(m.slug)) continue;

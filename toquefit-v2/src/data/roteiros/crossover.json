@@ -1,0 +1,86 @@
+{
+  "slug": "crossover",
+  "instrutora": "Prof.ª Camila Rocha · CREF 054321-G/SP",
+  "voz": "pt-BR-ThalitaMultilingualNeural",
+  "ritmo": "+4%",
+  "nota": "Polia (crossover): câmeras em src/cena/polia.ts (front, side, tq, close e lento). Tríceps na corda e rosca usam a mesma cena com \"variante\".",
+  "trechos": [
+    {
+      "id": "posicao",
+      "ch": "Posição",
+      "cam": "front",
+      "step": 0,
+      "pausa": 1.4,
+      "say": "Na polia, segure um pegador em cada mão e dê um passo à frente, com os [[pés um à frente do outro|ok]] e o tronco levemente inclinado."
+    },
+    {
+      "id": "pegada",
+      "ch": "Pegada",
+      "cam": "side",
+      "step": 1,
+      "pausa": 1.2,
+      "say": "Segure firme, com os [[cotovelos levemente dobrados|ok]]. Eles ficam assim o tempo todo."
+    },
+    {
+      "id": "subida",
+      "ch": "Arco",
+      "cam": "tq",
+      "step": 2,
+      "pausa": 0.6,
+      "say": "Feche os braços em arco, [[soltando o ar|ok]], até as mãos se encontrarem à frente."
+    },
+    {
+      "id": "pico",
+      "ch": "Arco",
+      "cam": "close",
+      "step": 2,
+      "pausa": 0.8,
+      "say": "Junte as mãos e [[aperte o peito|ok]] por um instante."
+    },
+    {
+      "id": "descida",
+      "ch": "Volta",
+      "cam": "front",
+      "step": 3,
+      "pausa": 0.6,
+      "replay": {
+        "de": 0.2,
+        "ate": 3.0,
+        "vel": 0.5
+      },
+      "say": "Volte abrindo devagar, em [[2 segundos|ok|grande]], sem deixar o peso bater."
+    },
+    {
+      "id": "tranco-errado",
+      "ch": "Tronco",
+      "cam": "side",
+      "step": 2,
+      "pausa": 1.4,
+      "selo": {
+        "tx": "Errado",
+        "tom": "bad"
+      },
+      "say": "Jogar o tronco para a frente para puxar o peso tira o [[trabalho do peito|bad]]. [[Assim não.|bad]]"
+    },
+    {
+      "id": "certo",
+      "ch": "Controle",
+      "cam": "tq",
+      "step": 3,
+      "pausa": 3.2,
+      "selo": {
+        "tx": "Certo",
+        "tom": "good"
+      },
+      "say": "O certo é o tronco [[parado|ok]] e só os braços desenhando o arco."
+    },
+    {
+      "id": "final",
+      "ch": "Séries",
+      "cam": "front",
+      "step": 3,
+      "pausa": 2.0,
+      "say": "Faça as repetições assim e descanse [[1 minuto|ok]] entre as séries. Mandou bem!"
+    }
+  ]
+}

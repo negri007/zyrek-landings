@@ -7,17 +7,39 @@ import roteiroPuxada from "./roteiros/puxada-frontal.json";
 import roteiroRemada from "./roteiros/remada-baixa.json";
 import roteiroLegPress from "./roteiros/leg-press-45.json";
 import roteiroSupino from "./roteiros/supino-reto.json";
+import roteiroExtensoraPausa from "./roteiros/cadeira-extensora-pausa.json";
+import roteiroSupinoFechada from "./roteiros/supino-reto-fechada.json";
+import roteiroLegPressAltos from "./roteiros/leg-press-45-pes-altos.json";
+import roteiroPesos from "./roteiros/pesos-livres.json";
+import roteiroPesosDev from "./roteiros/pesos-livres-desenvolvimento.json";
+import roteiroPesosLat from "./roteiros/pesos-livres-lateral.json";
+import roteiroPolia from "./roteiros/crossover.json";
+import roteiroPoliaTriceps from "./roteiros/crossover-triceps.json";
+import roteiroPoliaRosca from "./roteiros/crossover-rosca.json";
 import { montarLinha, type Linha, type TrechoRoteiro } from "../player/timeline";
 
+/** Outro exercício feito no mesmo aparelho, com aula 3D própria. O que não tiver aqui vem do aparelho. */
+export interface Variacao {
+  id: string; nome: string; foco?: string; roteiro: string;
+  adjust?: string; sets?: string; rest?: string; steps: string[]; errs?: string[];
+}
 export interface Aparelho {
   slug: string; name: string; group: string; tag: string; w: number; video: boolean; dur: number;
   adjust: string; sets: string; rest: string; steps: string[]; errs: string[]; roteiro?: string;
+  /** nome do exercício principal (o que o aparelho foi feito para fazer) e o músculo que ele trabalha */
+  exercicio?: string; foco?: string;
+  /** outros exercícios no mesmo aparelho */
+  variacoes?: Variacao[];
 }
 export const DADOS = dados as Omit<typeof dados, "aparelhos"> & { aparelhos: Aparelho[] };
 
 interface Roteiro {
   slug: string;
   instrutora: string;
+  /** roteiro de uma variação: usa a cena do aparelho base, só com os trechos que precisa */
+  variacaoDe?: string;
+  /** ajuste da cena para a variação (ex.: "fechada" no supino) */
+  variante?: string;
   trechos: (TrechoRoteiro & { selo?: { tx: string; tom: "bad" | "good" } })[];
 }
 const ROTEIROS: Record<string, Roteiro> = {
@@ -28,11 +50,23 @@ const ROTEIROS: Record<string, Roteiro> = {
   desenvolvimento: roteiroDesenvolvimento as Roteiro,
   "remada-baixa": roteiroRemada as Roteiro,
   "puxada-frontal": roteiroPuxada as Roteiro,
+  "cadeira-extensora-pausa": roteiroExtensoraPausa as Roteiro,
+  "supino-reto-fechada": roteiroSupinoFechada as Roteiro,
+  "leg-press-45-pes-altos": roteiroLegPressAltos as Roteiro,
+  "pesos-livres": roteiroPesos as Roteiro,
+  "pesos-livres-desenvolvimento": roteiroPesosDev as Roteiro,
+  "pesos-livres-lateral": roteiroPesosLat as Roteiro,
+  crossover: roteiroPolia as Roteiro,
+  "crossover-triceps": roteiroPoliaTriceps as Roteiro,
+  "crossover-rosca": roteiroPoliaRosca as Roteiro,
 };
+/** o exercício tem aula com a instrutora 3D */
+export const temAula3d = (roteiro?: string) => !!roteiro && roteiro in ROTEIROS;
 
 export interface RoteiroPronto {
   linha: Linha;
   instrutora: string;
+  variante?: string;
   selos: Record<string, { tx: string; tom: "bad" | "good" }>;
 }
 
@@ -51,7 +85,7 @@ export function carregarRoteiro(slug: string, so?: string[]): Promise<RoteiroPro
     )).then((tempos) => {
       const map = Object.fromEntries(trechos.map((t, i) => [t.id, tempos[i]]));
       const selos = Object.fromEntries(trechos.filter((t) => t.selo).map((t) => [t.id, t.selo!]));
-      return { linha: montarLinha(trechos, map, (id) => base + id + ".mp3"), instrutora: r.instrutora, selos };
+      return { linha: montarLinha(trechos, map, (id) => base + id + ".mp3"), instrutora: r.instrutora, variante: r.variante, selos };
     }));
   }
   return cache.get(chave)!;

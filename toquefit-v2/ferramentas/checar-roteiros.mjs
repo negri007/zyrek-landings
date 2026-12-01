@@ -39,7 +39,8 @@ for (const { slug, arquivo } of cenas) {
     for (const id of casos) {
       vistos.add(id);
       const tr = rot.trechos.find((t) => t.id === id);
-      if (!tr) { falha(`case "${id}" não existe no roteiro`); continue; }
+      // variação usa só parte dos trechos da cena do aparelho: case a mais não é erro
+      if (!tr) { if (!rot.variacaoDe) falha(`case "${id}" não existe no roteiro`); continue; }
       const palavras = limpar(tr.say).split(/\s+/).map(semAcento);
       const tem = (c) => palavras.some((p) => p.startsWith(semAcento(c)));
       for (const c of cues) if (!tem(c)) falha(`${id}: cue("${c}") não está na fala`);

@@ -9,6 +9,7 @@ import {
 import { bySlug } from "./estado";
 import { icone } from "./ui/icones";
 import { $, RM, esc, toast } from "./ui/util";
+import { botaoTema } from "./ui/tema";
 
 let escolhido: string | null = null; // treino que o aluno abriu nesta visita (A, B…)
 
@@ -61,7 +62,7 @@ export function renderMeuTreino(primeira = true) {
   const primeiroNome = m.aluno.nome.split(/\s+/)[0];
 
   sc.innerHTML = `
-    <div class="p-head"><span class="gym">${esc(m.academia)}</span><span class="p-head-r">${chipAoVivo()}</span></div>
+    <div class="p-head"><span class="gym">${esc(m.academia)}</span><span class="p-head-r">${chipAoVivo()}${botaoTema(true)}</span></div>
     <div class="mt-topo">
       <p class="mt-ola">Olá, ${esc(primeiroNome)}</p>
       <h1>Meu treino</h1>

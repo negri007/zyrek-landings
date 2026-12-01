@@ -1,0 +1,68 @@
+{
+  "slug": "leg-press-45-pes-altos",
+  "instrutora": "Prof.ª Camila Rocha · CREF 054321-G/SP",
+  "voz": "pt-BR-ThalitaMultilingualNeural",
+  "ritmo": "+4%",
+  "variacaoDe": "leg-press-45",
+  "variante": "pes-altos",
+  "nota": "Variação do leg press: mesma cena (src/cena/legpress.ts) com os pés no alto da plataforma (variante \"pes-altos\").",
+  "trechos": [
+    {
+      "id": "posicao",
+      "ch": "Posição",
+      "cam": "side",
+      "step": 0,
+      "pausa": 0.9,
+      "say": "Sente bem encaixada, com as [[costas inteiras no encosto|ok]] e o quadril colado no banco."
+    },
+    {
+      "id": "pes",
+      "ch": "Pés",
+      "cam": "olhos",
+      "step": 0,
+      "pausa": 1.2,
+      "say": "Nesta variação, os pés vão [[acima do meio|ok]] da plataforma, um pouco além da largura do quadril, com as pontas para fora."
+    },
+    {
+      "id": "destravar",
+      "ch": "Destravar",
+      "cam": "trava",
+      "step": 1,
+      "pausa": 1.0,
+      "say": "Empurre a plataforma só um pouquinho e [[gire as travas|ok]] para fora."
+    },
+    {
+      "id": "descida",
+      "ch": "Descida",
+      "cam": "close",
+      "step": 2,
+      "pausa": 0.6,
+      "say": "Desça devagar, em uns [[3 segundos|ok|grande]], sentindo o glúteo alongar."
+    },
+    {
+      "id": "joelhos-certo",
+      "ch": "Joelhos",
+      "cam": "cima",
+      "step": 2,
+      "pausa": 1.4,
+      "say": "O certo é o joelho seguir a [[linha dos pés|ok]], apontando para fora."
+    },
+    {
+      "id": "subida",
+      "ch": "Subida",
+      "cam": "tq",
+      "step": 3,
+      "antes": 1.4,
+      "pausa": 0.8,
+      "say": "Empurre pelo [[calcanhar|ok]] para trabalhar glúteo e posterior, e pare antes de travar os joelhos."
+    },
+    {
+      "id": "travar",
+      "ch": "Travas",
+      "cam": "trava",
+      "step": 1,
+      "pausa": 1.8,
+      "say": "Na última repetição, [[gire as travas|ok]] de volta antes de sair. Mandou bem!"
+    }
+  ]
+}

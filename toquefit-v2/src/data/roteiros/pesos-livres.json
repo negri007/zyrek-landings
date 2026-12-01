@@ -1,0 +1,86 @@
+{
+  "slug": "pesos-livres",
+  "instrutora": "Prof.ª Camila Rocha · CREF 054321-G/SP",
+  "voz": "pt-BR-ThalitaMultilingualNeural",
+  "ritmo": "+4%",
+  "nota": "Pesos livres: rosca direta com halteres. Câmeras em src/cena/pesos.ts: side, front, tq, close e lento (replay). As variações usam a mesma cena com \"variante\".",
+  "trechos": [
+    {
+      "id": "posicao",
+      "ch": "Posição",
+      "cam": "front",
+      "step": 0,
+      "pausa": 1.4,
+      "say": "Bora para os pesos livres! Em pé, pés na [[largura do quadril|ok]], joelhos destravados e as palmas para a frente."
+    },
+    {
+      "id": "cotovelos",
+      "ch": "Cotovelos",
+      "cam": "side",
+      "step": 0,
+      "pausa": 1.2,
+      "say": "Agora cole os [[cotovelos ao lado do corpo|ok]]. Eles não saem daí."
+    },
+    {
+      "id": "subida",
+      "ch": "Subida",
+      "cam": "close",
+      "step": 1,
+      "pausa": 0.6,
+      "say": "Suba os halteres [[soltando o ar|ok]], dobrando só o cotovelo."
+    },
+    {
+      "id": "pico",
+      "ch": "Subida",
+      "cam": "close",
+      "step": 1,
+      "pausa": 0.8,
+      "say": "Lá em cima, [[aperte o bíceps|ok]] por um instante."
+    },
+    {
+      "id": "descida",
+      "ch": "Descida",
+      "cam": "side",
+      "step": 2,
+      "pausa": 0.6,
+      "replay": {
+        "de": 0.2,
+        "ate": 3.0,
+        "vel": 0.5
+      },
+      "say": "Desça em [[2 segundos|ok|grande]], até quase esticar o braço."
+    },
+    {
+      "id": "balanco-errado",
+      "ch": "Tronco",
+      "cam": "side",
+      "step": 2,
+      "pausa": 1.4,
+      "selo": {
+        "tx": "Errado",
+        "tom": "bad"
+      },
+      "say": "Jogar o tronco para trás é roubar com a [[lombar|bad]]. [[Assim não.|bad]]"
+    },
+    {
+      "id": "certo",
+      "ch": "Controle",
+      "cam": "tq",
+      "step": 3,
+      "pausa": 3.2,
+      "selo": {
+        "tx": "Certo",
+        "tom": "good"
+      },
+      "say": "O certo é o tronco [[parado|ok]] e só o antebraço se mexendo."
+    },
+    {
+      "id": "final",
+      "ch": "Séries",
+      "cam": "front",
+      "step": 3,
+      "pausa": 2.0,
+      "say": "Faça as repetições assim e descanse [[1 minuto|ok]] entre as séries. Mandou bem!"
+    }
+  ]
+}

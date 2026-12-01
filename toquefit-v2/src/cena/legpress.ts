@@ -233,8 +233,12 @@ export function criarLegPress(o: OpcoesCena): CenaRoteiro {
   const ombros = V();
 
   // ---- coreografia: cada trecho usa o tempo das palavras ditas ----
+  // variação "pes-altos": pés no alto da plataforma e um pouco mais abertos (mais glúteo e posterior)
+  const pesAltos = o.variante === "pes-altos";
+  const PE_ALT0 = pesAltos ? -0.17 : 0, PE_LARG0 = pesAltos ? 1.35 : 1;
+
   function pose(tr: Trecho, u: number): Pose {
-    const P: Pose = { ext: 1, quadril: 0, valgo: 0, trava: 1, plat: 1, cunha: "", guias: false, fantasma: false, peAlt: 0, peLarg: 1, pePonta: 1, marcas: 0, labels: [] };
+    const P: Pose = { ext: 1, quadril: 0, valgo: 0, trava: 1, plat: 1, cunha: "", guias: false, fantasma: false, peAlt: PE_ALT0, peLarg: PE_LARG0, pePonta: 1, marcas: 0, labels: [] };
     const D = tr.t1 - tr.t0;
     const joelho = V(0.08, 1.06, 0.2);
     switch (tr.id) {
@@ -249,12 +253,12 @@ export function criarLegPress(o: OpcoesCena): CenaRoteiro {
         // visto pelos olhos de quem está sentado: os pés se arrumam no ritmo da fala
         P.ext = PE_VISTA; P.trava = 0; P.marcas = 1;
         const m = tr.cue("meio"), l = tr.cue("largura"), p = tr.cue("pontas");
-        P.peAlt = lerp(-0.13, 0, seg(u, m - 0.3, m + 0.5));
-        P.peLarg = lerp(0.35, 1, seg(u, l - 0.2, l + 0.6));
+        P.peAlt = lerp(pesAltos ? 0 : -0.13, PE_ALT0, seg(u, m - 0.3, m + 0.5));
+        P.peLarg = lerp(0.35, PE_LARG0, seg(u, l - 0.2, l + 0.6));
         P.pePonta = seg(u, p - 0.2, p + 0.6);
         const c = pePlataforma(PE_VISTA);
-        if (u > m) P.labels.push({ tx: "Meio da plataforma", at: c.clone().addScaledVector(RP, 0.17).setZ(0) });
-        if (u > l) P.labels.push({ tx: "Largura do quadril", at: c.clone().addScaledVector(RP, -0.1).setZ(0.24) });
+        if (u > m) P.labels.push({ tx: pesAltos ? "Alto da plataforma" : "Meio da plataforma", at: c.clone().addScaledVector(RP, pesAltos ? 0 : 0.17).setZ(0) });
+        if (u > l) P.labels.push({ tx: pesAltos ? "Um pouco além do quadril" : "Largura do quadril", at: c.clone().addScaledVector(RP, -0.1).setZ(0.24) });
         if (u > p) P.labels.push({ tx: "Pontas um pouco para fora", at: c.clone().addScaledVector(RP, 0.12).setZ(-0.24) });
         break;
       }

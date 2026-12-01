@@ -59,6 +59,15 @@ Cada tag guarda o link do aparelho: `https://toquefit-demo.netlify.app/#m-<apare
 
 Aparelhos da demonstração: `supino-reto`, `leg-press-45`, `puxada-frontal`, `cadeira-extensora`, `remada-baixa`, `cadeira-flexora`, `desenvolvimento`, `crossover`.
 
+## Exercícios no mesmo aparelho (variações) e pesos livres
+
+Cada aparelho tem o exercício principal (`exercicio` e `foco` em `aparelhos.json`) e pode ter `variacoes`: outros exercícios no mesmo aparelho, cada um com a sua aula da instrutora 3D. O aluno escolhe em "Exercícios neste aparelho" e o endereço vira `#m-<aparelho>/<variação>` (ex.: `#m-supino-reto/fechada`). Só aparece a variação que já tem aula 3D.
+
+- **Nova variação:** escreva `src/data/roteiros/<aparelho>-<variação>.json` com `"variacaoDe"` (o roteiro do aparelho) e, se a cena precisar mudar algo, `"variante"` (ex.: `"fechada"` no supino, `"pes-altos"` no leg press). Use os mesmos `id` de trecho da cena do aparelho, só os que precisar. Registre em `carregar.ts`, `carga.ts` (mesma função da cena) e `catalogo.ts`, ponha em `variacoes` do aparelho e gere a voz.
+- **Pesos livres** (`pesos-livres`, tag TF-A09): uma estação como se fosse um aparelho, com a cena `src/cena/pesos.ts` (instrutora em pé com halteres e o suporte atrás). Hoje: rosca direta, desenvolvimento e elevação lateral (variantes `desenvolvimento` e `lateral`).
+- **Vídeo da academia:** toda aula vem com a instrutora 3D. No painel, "Aulas dos exercícios" troca qualquer exercício por um vídeo gravado pela academia (e volta para a instrutora quando quiser).
+- **Modo claro:** botão de sol e lua no topo e no celular do aluno; sem escolha, segue o tema do aparelho (`src/ui/tema.ts`, cores em `:root[data-tema="claro"]` no `app.css`). O player continua escuro nos dois modos.
+
 ## Novo aparelho com instrutora
 
 1. Escreva `src/data/roteiros/<aparelho>.json` e registre em `src/data/carregar.ts`.

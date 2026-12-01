@@ -4,6 +4,7 @@ import { DADOS, carregarRoteiro, temAula3d } from "./data/carregar";
 import { aluno, meuTreinoSalvo, nomeAcademia } from "./conta";
 import { botaoTema } from "./ui/tema";
 import { cartaoDaFicha, ligarCartaoDaFicha, prescricao, slugsDeHoje } from "./meutreino";
+import { avisoHtml, ligarAviso } from "./problemas";
 import { S, blobs, bySlug, contarTreino, exerciciosDe, save, type Maquina } from "./estado";
 import { criarPlayer } from "./player/player";
 import { montarLinha } from "./player/timeline";
@@ -80,6 +81,7 @@ export async function renderAluno(slug: string, contarToque: boolean, exId?: str
     <section class="sec"><h2>Passo a passo</h2><ol class="steps" id="steps">${m.steps.map((s) => `<li><span>${esc(s)}</span></li>`).join("")}</ol></section>
     ${m.errs?.length ? `<section class="sec"><h2>Evite</h2><ul class="errs">${m.errs.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></section>` : ""}
     <section class="sec" id="fbsec"><h2>Esse vídeo te ajudou?</h2><div class="fb"><button class="btn" type="button" data-fb="yes">Ajudou</button><button class="btn" type="button" data-fb="no">Não ajudou</button></div></section>
+    ${avisoHtml()}
     <p class="p-foot">${esc(nomeAcademia())} · com tecnologia ToqueFit</p>`;
   tinhaChamado = false;
   desenharCta();
@@ -109,6 +111,7 @@ export async function renderAluno(slug: string, contarToque: boolean, exId?: str
     }));
     (fb.querySelector("[data-mot]") as HTMLElement).focus();
   }));
+  ligarAviso(slug);
   ligarCartaoDaFicha(slug, () => { if (atual === slug) void renderAluno(slug, false, v?.id); });
   $("taglink").textContent = "#m-" + slug;
   renderLista(slug);

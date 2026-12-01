@@ -351,7 +351,7 @@ body.travado { overflow: hidden }
 }
 
 /* faixa "agora": chamados e aparelhos sem vídeo lado a lado, no topo do painel */
-.agora { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 28px }
+.agora { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px 28px }
 .ag-col { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
 .ag-col + .ag-col { border-left: 1px solid var(--edge); padding-left: 28px }
 .card-h span:empty { display: none }

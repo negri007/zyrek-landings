@@ -5,11 +5,19 @@ export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "
 export const fmt = (n: number) => n.toLocaleString("pt-BR");
 export const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** tempo de espera curto para caber no selo: "12 min", "3 h", "2 d" */
+export function espera(t: number) {
+  const m = Math.max(0, Math.floor((Date.now() - t) / 60e3));
+  if (m < 60) return { n: m, u: "min" };
+  if (m < 24 * 60) return { n: Math.floor(m / 60), u: "h" };
+  return { n: Math.floor(m / 1440), u: m < 2880 ? "dia" : "dias" };
+}
 export function ago(t: number) {
   const m = Math.max(0, Math.round((Date.now() - t) / 60e3));
   if (m < 1) return "agora";
   if (m < 60) return "há " + m + " min";
-  return "há " + Math.round(m / 60) + " h";
+  if (m < 48 * 60) return "há " + Math.round(m / 60) + " h";
+  return "há " + Math.round(m / 1440) + " dias";
 }
 
 let toastT = 0;

@@ -71,6 +71,13 @@ function load(): Estado | null {
     e.series ||= {};
     e.motivos ||= { ...DADOS.avaliacoes.motivos };
     e.origem ||= { nfc: DAILY[13] + e.extra, qr: 0 };
+    // chamados de exemplo ficam sempre "de agora": sem isso, dias depois o painel mostra milhares de minutos de espera
+    const ex = new Map(DADOS.chamados.map((c) => [c.id, c]));
+    const agora = Date.now();
+    for (const c of e.calls) {
+      const d = ex.get(c.id as number);
+      if (d && agora - c.at > 12 * 3600e3) { c.at = agora - d.minutosAtras * 60e3; c.done = d.atendido; }
+    }
     // virou o dia: séries, vídeos completos e toques de hoje começam do zero
     if (e.dia !== hojeISO()) { e.dia = hojeISO(); e.fins = {}; e.series = {}; e.extra = 0; e.origem = { nfc: DAILY[13], qr: 0 }; }
     return e;

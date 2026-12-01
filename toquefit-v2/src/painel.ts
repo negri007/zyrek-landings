@@ -2,7 +2,7 @@
 import { animate, stagger } from "motion";
 import { DAILY, S, blobs, bySlug, exerciciosDe, nomesVideo, restaurar, save, usarVideo, voltarParaInstrutora, type Maquina } from "./estado";
 import { esquecerAtual } from "./aluno";
-import { $, RM, ago, contar, esc, fmt, toast } from "./ui/util";
+import { $, RM, ago, contar, esc, espera as tempoEspera, fmt, toast } from "./ui/util";
 import { animarBarraCarregada, barraCarregada } from "./ui/academia";
 import { icone } from "./ui/icones";
 import { linkDaTag, qrSvg } from "./ui/qr";
@@ -118,8 +118,8 @@ export function renderPainel(animar: boolean) {
     ? espera.map((c) => {
       const m = bySlug(c.slug);
       const atraso = Date.now() - c.at > 5 * 60e3;
-      const min = Math.floor((Date.now() - c.at) / 60e3);
-      return `<li class="wait${atraso ? " atraso" : ""}" data-id="${c.id}"><span class="espera-t" aria-hidden="true">${min < 1 ? "<b>agora</b>" : `<b class="num">${min}</b><small>min</small>`}</span><div class="wait-t"><b>${c.nome ? `${esc(c.nome)} · ` : ""}${esc(m ? m.name : "Aparelho removido")}</b><small>${m ? esc(m.tag) : ""}${atraso ? " · esperando faz tempo" : ""}</small></div><button class="btn sm primary" type="button" data-done="${c.id}" aria-label="Marcar chamado do ${esc(m ? m.name : "aparelho")} como atendido">Atendido</button></li>`;
+      const min = Math.floor((Date.now() - c.at) / 60e3), e = tempoEspera(c.at);
+      return `<li class="wait${atraso ? " atraso" : ""}" data-id="${c.id}"><span class="espera-t" aria-hidden="true">${min < 1 ? "<b>agora</b>" : `<b class="num">${e.n}</b><small>${e.u}</small>`}</span><div class="wait-t"><b>${c.nome ? `${esc(c.nome)} · ` : ""}${esc(m ? m.name : "Aparelho removido")}</b><small>${m ? esc(m.tag) : ""}${atraso ? " · esperando faz tempo" : ""}</small></div><button class="btn sm primary" type="button" data-done="${c.id}" aria-label="Marcar chamado do ${esc(m ? m.name : "aparelho")} como atendido">Atendido</button></li>`;
     }).join("")
     : `<li class="empty-s">${icone("check", "ok-ic")}Ninguém esperando agora. Quando um aluno tocar em "Chamar instrutor", ele aparece aqui.</li>`)
     + (atendidos.length ? `<li class="hist">${atendidos.length} ${atendidos.length > 1 ? "chamados atendidos" : "chamado atendido"} · último ${ago(Math.max(...atendidos.map((c) => c.at)))}</li>` : "");
